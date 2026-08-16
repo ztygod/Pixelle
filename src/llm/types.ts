@@ -1,4 +1,4 @@
-/** Provider-neutral chat message format used by Pixelle runtime code. */
+/** Pixelle 运行时代码使用的提供器无关聊天消息格式。 */
 export type LLMMessage =
   | {
       role: "system";
@@ -20,21 +20,21 @@ export type LLMMessage =
       content: string;
     };
 
-/** Provider-neutral tool declaration sent with an LLM request. */
+/** 与 LLM 请求一起发送的提供者中立工具声明。 */
 export type LLMTool = {
   name: string;
   description?: string;
   inputSchema: Record<string, unknown>;
 };
 
-/** Normalized tool call requested by an assistant response. */
+/** 助理响应请求的标准化工具调用。 */
 export type LLMToolCall = {
   id: string;
   name: string;
   arguments: Record<string, unknown>;
 };
 
-/** Input accepted by non-streaming LLM generation. */
+/** 非流式 LLM 生成所接受的输入。 */
 export type LLMGenerateInput = {
   messages: readonly LLMMessage[];
   tools?: readonly LLMTool[];
@@ -44,7 +44,7 @@ export type LLMGenerateInput = {
 
 export type LLMStreamInput = LLMGenerateInput;
 
-/** Normalized non-streaming LLM response. */
+/** 标准化非流式 LLM 响应。 */
 export type LLMResponse = {
   content: string;
   toolCalls: LLMToolCall[];
@@ -52,7 +52,7 @@ export type LLMResponse = {
   raw?: unknown;
 };
 
-/** Incremental chunk emitted by streaming LLM generation. */
+/** 由流式 LLM 生成发出的增量块。 */
 export type LLMStreamChunk =
   | {
       type: "content_delta";
@@ -70,7 +70,7 @@ export type LLMStreamChunk =
       raw?: unknown;
     };
 
-/** Token usage normalized across providers when available. */
+/** 在数据可用时，对不同提供器的令牌用量进行规范化。 */
 export type LLMUsage = {
   inputTokens?: number;
   outputTokens?: number;

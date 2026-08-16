@@ -1,6 +1,6 @@
 import type {LLMProvider} from "../config/types.js";
 
-/** Stable error code values for LLM failures. */
+/** LLM 故障的稳定错误代码值。 */
 export type LLMErrorCode =
   | "llm_error"
   | "llm_timeout"
@@ -11,7 +11,7 @@ export type LLMErrorCode =
   | "llm_response_format"
   | "llm_unsupported_feature";
 
-/** Metadata attached to normalized LLM errors. */
+/** 附加到标准化 LLM 错误的元数据。 */
 export type LLMErrorOptions = {
   code?: LLMErrorCode;
   provider?: LLMProvider;
@@ -21,7 +21,7 @@ export type LLMErrorOptions = {
   cause?: unknown;
 };
 
-/** Base error class for all normalized LLM provider failures. */
+/** 所有规范化 LLM 提供器故障的基类。 */
 export class LLMError extends Error {
   readonly code: LLMErrorCode;
   readonly provider?: LLMProvider;
@@ -40,7 +40,7 @@ export class LLMError extends Error {
   }
 }
 
-/** Raised when an LLM request exceeds its timeout. */
+/** 当 LLM 请求超过超时时引发。 */
 export class LLMTimeoutError extends LLMError {
   constructor(timeoutMs: number, options: Omit<LLMErrorOptions, "code"> = {}) {
     super(`LLM request timed out after ${timeoutMs}ms.`, {
@@ -52,7 +52,7 @@ export class LLMTimeoutError extends LLMError {
   }
 }
 
-/** Raised when a provider returns a rate-limit response. */
+/** 提供器返回限流响应时抛出。 */
 export class LLMRateLimitError extends LLMError {
   constructor(
     message = "LLM provider rate limit exceeded.",
@@ -67,7 +67,7 @@ export class LLMRateLimitError extends LLMError {
   }
 }
 
-/** Raised when provider authentication fails. */
+/** 提供器身份验证失败时抛出。 */
 export class LLMAuthError extends LLMError {
   constructor(
     message = "LLM provider authentication failed.",
@@ -112,7 +112,7 @@ export class LLMModelError extends LLMError {
   }
 }
 
-/** Raised when a provider response cannot be normalized safely. */
+/** 无法安全规范化提供器响应时抛出。 */
 export class LLMResponseFormatError extends LLMError {
   constructor(
     message = "LLM provider returned an unexpected response format.",
@@ -127,7 +127,7 @@ export class LLMResponseFormatError extends LLMError {
   }
 }
 
-/** Raised when a provider cannot support a requested LLM feature. */
+/** 提供器不支持请求的 LLM 功能时抛出。 */
 export class LLMUnsupportedFeatureError extends LLMError {
   constructor(message: string, options: Omit<LLMErrorOptions, "code"> = {}) {
     super(message, {

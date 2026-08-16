@@ -21,12 +21,12 @@ type HeadTailParts = {
   omittedChars: number;
 };
 
-/** Extension point for pre-truncation context compression. */
+/** 预截断上下文压缩的扩展点。 */
 export interface ContextCompressor {
   compress(section: ContextSection, budget: ContextBudget): ContextCompressionResult;
 }
 
-/** Creates normalized compression results for compressors and pipelines. */
+/** 为压缩机和管道创建标准化压缩结果。 */
 export class ContextCompressionResultFactory {
   private readonly tokenEstimator: TokenEstimator;
 
@@ -103,7 +103,7 @@ export class ContextCompressionResultFactory {
   }
 }
 
-/** Default compressor that leaves sections unchanged. */
+/** 默认压缩器使部分保持不变。 */
 export class NoopContextCompressor implements ContextCompressor {
   private readonly resultFactory: ContextCompressionResultFactory;
 
@@ -130,7 +130,7 @@ export type RuleBasedContextCompressorOptions = {
   tokenEstimator?: TokenEstimator;
 };
 
-/** Conservative compressor for oversized tool and file context sections. */
+/** 用于超大工具和文件上下文部分的保守压缩器。 */
 export class RuleBasedContextCompressor implements ContextCompressor {
   private readonly maxSectionTokens: number;
   private readonly minSectionTokens: number;

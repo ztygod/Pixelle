@@ -1,12 +1,12 @@
 import type {WorkspaceProfile} from "../types.js";
 
-/** The runtime action a caller should take for a policy decision. */
+/** 调用者应采取的策略决策的运行时操作。 */
 export type PolicyEffect = "allow" | "ask" | "deny";
 
-/** Coarse risk levels used by tools, approval UIs, and audit records. */
+/** 工具、审批 UI 和审计记录使用的粗粒度风险级别。 */
 export type PolicyRisk = "low" | "medium" | "high" | "critical";
 
-/** Stable command buckets exposed to callers without leaking rule internals. */
+/** 向调用者公开稳定的命令存储桶，而不会泄漏规则内部结构。 */
 export type CommandCategory =
   | "verification"
   | "format"
@@ -24,7 +24,7 @@ export type ApprovalMode = "disabled" | "manual";
 
 export type WorkspaceTrustLevel = "untrusted" | "trusted";
 
-/** Input shared by command-capable runtime tools before execution. */
+/** 在执行之前由支持命令的运行时工具共享的输入。 */
 export type CommandPolicyEvaluateInput = {
   command: string;
   cwd?: string;
@@ -34,7 +34,7 @@ export type CommandPolicyEvaluateInput = {
   trustLevel?: WorkspaceTrustLevel;
 };
 
-/** Lightweight shell shape used for policy checks; this is not a full shell AST. */
+/** 用于策略检查的轻量级 shell 结构；这不是完整的 shell AST。 */
 export type ParsedCommand = {
   raw: string;
   normalized: string;
@@ -52,7 +52,7 @@ export type CommandClassification = {
   risk: PolicyRisk;
 };
 
-/** The final policy output consumed by tools and future approval flows. */
+/** 工具和未来审批流消耗的最终政策输出。 */
 export type CommandPolicyDecision = {
   effect: PolicyEffect;
   allowed: boolean;
@@ -64,13 +64,13 @@ export type CommandPolicyDecision = {
   metadata?: Record<string, unknown>;
 };
 
-/** Backward-compatible allow/deny result for older verifier call sites. */
+/** 向后兼容旧验证程序调用站点的允许/拒绝结果。 */
 export type CommandPolicyCompatDecision = {
   allowed: boolean;
   reason?: string;
 };
 
-/** Rule evaluation context after parsing and classification. */
+/** 解析和分类后的规则评估上下文。 */
 export type CommandPolicyContext = Required<
   Pick<CommandPolicyEvaluateInput, "source" | "approvalMode" | "trustLevel">
 > &
@@ -79,7 +79,7 @@ export type CommandPolicyContext = Required<
     classification: CommandClassification;
   };
 
-/** A single ordered policy rule in the default-deny decision pipeline. */
+/** 默认拒绝决策管道中的单个有序策略规则。 */
 export type CommandPolicyRule = {
   id: string;
   description: string;

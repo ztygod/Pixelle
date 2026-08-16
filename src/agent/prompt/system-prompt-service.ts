@@ -10,7 +10,7 @@ import type {
   SystemPromptSection,
 } from "./types.js";
 
-/** Resolves the one canonical system prompt used by an agent run. */
+/** 解决代理运行所使用的一个规范系统提示。 */
 export class SystemPromptService {
   resolve(input: ResolveSystemPromptInput): ResolvedSystemPrompt {
     const sections = [

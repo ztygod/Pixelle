@@ -24,7 +24,7 @@ type StreamingToolCall = {
   arguments: string;
 };
 
-/** Adapts OpenAI-compatible chat completion APIs to Pixelle's LLM interface. */
+/** 将 OpenAI 兼容的 Chat Completions API 适配到 Pixelle 的 LLM 接口。 */
 export class OpenAICompatibleLLMClient extends BaseLLMClient {
   private readonly client: OpenAI;
   private readonly config: LLMClientConfig;
@@ -104,7 +104,7 @@ export class OpenAICompatibleLLMClient extends BaseLLMClient {
         }
 
         for (const toolCallDelta of delta?.tool_calls ?? []) {
-          // Tool call arguments stream as JSON fragments keyed by tool-call index.
+          // 工具调用参数流作为由工具调用索引键入的 JSON 片段。
           const index = toolCallDelta.index;
           const current = toolCalls.get(index) ?? {arguments: ""};
           current.id = toolCallDelta.id ?? current.id;

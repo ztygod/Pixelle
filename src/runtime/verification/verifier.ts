@@ -12,7 +12,7 @@ export type VerificationOptions = {
   signal?: AbortSignal;
 };
 
-/** Runs the workspace verification workflow while delegating safety decisions to policy. */
+/** 运行工作区验证工作流程，同时将安全决策委托给策略。 */
 export class Verifier {
   constructor(private readonly commandPolicy: CommandPolicyLike = new CommandPolicy()) {}
 

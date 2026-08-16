@@ -72,6 +72,7 @@ describe("CommandPolicy", () => {
 
   it("asks for dependency, git write, formatting, network, and shell composition commands", () => {
     for (const command of [
+      "rm dist.txt",
       "pnpm add left-pad",
       "git commit -m test",
       "git branch -D old-branch",

@@ -2,13 +2,18 @@ import type {AgentConfig} from "../config/index.js";
 import type {EventBus, PixelleEvent} from "../events/index.js";
 import type {BaseLLMClient} from "../llm/index.js";
 import type {LLMUsage} from "../llm/types.js";
-import type {CommandPolicyLike, WorkspaceProfile} from "../runtime/index.js";
+import type {
+  CommandPolicyLike,
+  ToolPolicyLike,
+  WorkspaceProfile,
+} from "../runtime/index.js";
 import {
   type ToolContext,
   type ToolFileWriter,
   type ToolPermissions,
   type ToolStreamChunk,
   type ToolResult,
+  projectToolResultForModel,
 } from "../tool/index.js";
 import type {AgentRunInput, AgentRuntimeConfig, RunInternalOptions} from "./types.js";
 
@@ -22,7 +27,7 @@ export const DEFAULT_PERMISSIONS: Required<ToolPermissions> = {
 export const DEFAULT_MAX_ITERATIONS = 12;
 export const DEFAULT_MAX_REPAIR_ATTEMPTS = 2;
 export const DEFAULT_TOKEN_LIMIT = 32_000;
-/** Applies runtime defaults without mutating the caller's config object. */
+/** 应用运行时默认值而不改变调用者的配置对象。 */
 export function normalizeConfig(
   config: AgentRuntimeConfig | AgentConfig,
 ): AgentRuntimeConfig {
@@ -55,7 +60,7 @@ export function missingLLMClient(): BaseLLMClient {
   throw new Error("Agent requires either config.llm or an explicit llm client.");
 }
 
-/** Creates trace metadata shared by all events emitted during a run. */
+/** 创建由运行期间发出的所有事件共享的跟踪元数据。 */
 export function createEventMetadata(
   input: AgentRunInput,
   sessionId: string,
@@ -69,7 +74,7 @@ export function createEventMetadata(
   };
 }
 
-/** Emits to the shared event bus and optionally mirrors the event to stream(). */
+/** 将事件发送到共享事件总线，并可选择同步转发给 stream()。 */
 export function emitAgentEvent(
   eventBus: EventBus<PixelleEvent>,
   event: PixelleEvent,
@@ -79,7 +84,7 @@ export function emitAgentEvent(
   options.eventSink?.(publishedEvent ?? event);
 }
 
-/** Merges conservative defaults, agent-level permissions, and per-run overrides. */
+/** 合并保守的默认值、代理级别权限和每次运行覆盖。 */
 export function mergePermissions(
   base?: ToolPermissions,
   override?: ToolPermissions,
@@ -91,7 +96,7 @@ export function mergePermissions(
   };
 }
 
-/** Builds the execution context passed to ToolRunner. */
+/** 构建传递给 ToolRunner 的执行上下文。 */
 export function createToolContext(input: {
   workspaceRoot: string;
   signal?: AbortSignal;
@@ -100,6 +105,7 @@ export function createToolContext(input: {
   fileWriter?: ToolFileWriter;
   workspaceProfile?: WorkspaceProfile;
   commandPolicy?: CommandPolicyLike;
+  toolPolicy?: ToolPolicyLike;
   emitStream?: (chunk: ToolStreamChunk) => void | Promise<void>;
 }): ToolContext {
   return {
@@ -109,15 +115,16 @@ export function createToolContext(input: {
     fileWriter: input.fileWriter,
     workspaceProfile: input.workspaceProfile,
     commandPolicy: input.commandPolicy,
+    toolPolicy: input.toolPolicy,
     emitStream: input.emitStream,
   };
 }
 
 export function stringifyToolResult(result: ToolResult): string {
-  return JSON.stringify(result);
+  return projectToolResultForModel(result);
 }
 
-/** Adds provider usage across model calls while preserving unknown fields. */
+/** 汇总多次模型调用的提供器用量，同时保留未知字段。 */
 export function mergeUsage(
   current: LLMUsage | undefined,
   next: LLMUsage | undefined,

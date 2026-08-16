@@ -1,5 +1,6 @@
 import {ToolError} from "./tool-error.js";
 import {errorToolResult} from "./tool-result.js";
+import type {ToolPolicyLike} from "../runtime/index.js";
 import type {ToolContext, ToolResult} from "./types.js";
 import type {ToolRegistry} from "./tool-registry.js";
 import type {
@@ -25,14 +26,15 @@ type ExecutionControl = {
 };
 
 /**
- * Executes registered tools behind a stable boundary for validation, cancellation,
- * timeout handling, result normalization, and runner-level lifecycle events.
+ * 在稳定的边界后执行已注册的工具，以进行验证、取消、
+ * 超时处理、结果标准化和运行程序级生命周期事件。
  */
 export class ToolRunner {
   private readonly defaultTimeoutMs: number;
   private readonly onEvent?: (event: ToolRunnerEvent) => void | Promise<void>;
   private readonly now: () => number;
   private readonly createCallId: () => string;
+  private readonly toolPolicy?: ToolPolicyLike;
 
   constructor(
     private readonly registry: ToolRegistry,
@@ -43,6 +45,7 @@ export class ToolRunner {
     this.now = options.now ?? Date.now;
     this.createCallId =
       options.createCallId ?? (() => `tool-call-${++fallbackCallCounter}`);
+    this.toolPolicy = options.toolPolicy;
   }
 
   /**
@@ -58,7 +61,11 @@ export class ToolRunner {
     options: ToolRunOptions = {},
   ): Promise<ToolResult> {
     const callId = options.callId ?? this.createCallId();
-    const timeoutMs = resolveTimeoutMs(options.timeoutMs, this.defaultTimeoutMs);
+    const tool = this.registry.get(name);
+    const timeoutMs = resolveTimeoutMs(
+      options.timeoutMs ?? toolTimeoutOverride(tool) ?? inputTimeoutOverride(input),
+      this.defaultTimeoutMs,
+    );
     const startedAt = this.now();
 
     await this.emitEvent({
@@ -70,8 +77,6 @@ export class ToolRunner {
       timeoutMs,
       metadata: options.metadata,
     });
-
-    const tool = this.registry.get(name);
 
     if (!tool) {
       return await this.finalize({
@@ -104,6 +109,50 @@ export class ToolRunner {
       });
     }
 
+    // 权限必须在工具真正执行前统一判断；工具实现不再各自维护权限分支。
+    const activePolicy = context.toolPolicy ?? this.toolPolicy;
+    const commandPolicyDecision =
+      name === "bash" &&
+      typeof parsedInput.data === "object" &&
+      parsedInput.data !== null &&
+      "command" in parsedInput.data &&
+      typeof parsedInput.data.command === "string"
+        ? context.commandPolicy?.evaluate({
+            command: parsedInput.data.command,
+            cwd: context.workspaceRoot,
+            profile: context.workspaceProfile,
+            source: "bash",
+            approvalMode: "manual",
+            trustLevel: "untrusted",
+          })
+        : undefined;
+    const policyDecision = await activePolicy?.evaluate({
+      toolName: name,
+      arguments: parsedInput.data as Record<string, unknown>,
+      workspaceRoot: context.workspaceRoot,
+      permissions: context.permissions,
+      approvalGrant: options.approvalGrant ?? context.approvalGrant,
+      commandPolicyDecision,
+      trustedTool: tool.definition.trusted === true,
+    });
+
+    if (policyDecision && policyDecision.effect !== "allow") {
+      return await this.finalize({
+        callId,
+        toolName: name,
+        startedAt,
+        timeoutMs,
+        metadata: options.metadata,
+        result: errorToolResult(
+          policyDecision.reason,
+          policyDecision.effect === "ask"
+            ? "TOOL_APPROVAL_REQUIRED"
+            : "TOOL_PERMISSION_DENIED",
+          {decision: policyDecision},
+        ),
+      });
+    }
+
     const control = createExecutionControl({
       contextSignal: context.signal,
       runSignal: options.signal,
@@ -125,6 +174,7 @@ export class ToolRunner {
       const executionContext: ToolContext = {
         ...context,
         signal: control.signal,
+        policyEvaluated: Boolean(policyDecision),
         emitStream: (stream) =>
           this.emitEvent({
             type: "runner.tool.streamed",
@@ -137,7 +187,12 @@ export class ToolRunner {
           }),
       };
       const outcome = await Promise.race([
-        Promise.resolve(tool.execute(parsedInput.data, executionContext)),
+        Promise.resolve(
+          tool.execute(
+            policyDecision?.normalizedArguments ?? parsedInput.data,
+            executionContext,
+          ),
+        ),
         control.promise,
       ]);
 
@@ -157,13 +212,14 @@ export class ToolRunner {
         });
       }
 
+      const validatedOutcome = validateToolOutput(tool, outcome);
       return await this.finalize({
         callId,
         toolName: name,
         startedAt,
         timeoutMs,
         metadata: options.metadata,
-        result: outcome,
+        result: validatedOutcome,
       });
     } catch (error) {
       if (error instanceof ToolError) {
@@ -234,6 +290,41 @@ export class ToolRunner {
       // Observability hooks must not change tool execution semantics.
     }
   }
+}
+
+function toolTimeoutOverride(
+  tool: ReturnType<ToolRegistry["get"]>,
+): number | false | undefined {
+  return tool?.definition.timeoutMs;
+}
+
+function inputTimeoutOverride(input: unknown): number | undefined {
+  if (
+    typeof input === "object" &&
+    input !== null &&
+    "timeoutMs" in input &&
+    typeof input.timeoutMs === "number"
+  ) {
+    return input.timeoutMs;
+  }
+  return undefined;
+}
+
+function validateToolOutput(
+  tool: NonNullable<ReturnType<ToolRegistry["get"]>>,
+  result: ToolResult,
+): ToolResult {
+  if (!result.ok || !tool.definition.outputSchema) {
+    return result;
+  }
+  const parsed = tool.definition.outputSchema.safeParse(result.data);
+  return parsed.success
+    ? {...result, data: parsed.data}
+    : errorToolResult(
+        `Tool "${tool.definition.name}" returned invalid output.`,
+        "TOOL_INVALID_OUTPUT",
+        {issues: parsed.error.issues},
+      );
 }
 
 /** Resolves per-call timeout policy, including explicit timeout disabling. */
@@ -319,7 +410,7 @@ function isControlOutcome(value: unknown): value is ControlOutcome {
   );
 }
 
-/** Detects standard abort-style errors from APIs that reject on cancellation. */
+/** 检测 API 在取消操作时拒绝请求所产生的标准中止类错误。 */
 function isAbortLikeError(error: unknown): boolean {
   return error instanceof Error && error.name === "AbortError";
 }

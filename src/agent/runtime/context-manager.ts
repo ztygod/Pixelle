@@ -22,63 +22,63 @@ import type {AgentObserver} from "./observer.js";
 import type {AgentRunState} from "./run-state.js";
 
 /**
- * Dependencies used to build and maintain the model transcript.
+ * 用于构建和维护模型记录的依赖项。
  *
- * ContextManager coordinates context collection, transformation, and lifecycle
- * management before sending a request to the language model.
+ * ContextManager 协调上下文收集、转换和生命周期
+ * 在向语言模型发送请求之前进行管理。
  */
 export type ContextManagerOptions = {
   /**
-   * Normalized agent configuration used for prompt generation,
-   * context policies, and token-limit constraints.
+   * 用于提示生成的规范化代理配置，
+   * 上下文策略和令牌限制约束。
    */
   config: AgentRuntimeConfig;
 
   /**
-   * Memory implementation responsible for loading and managing
-   * persistent contextual knowledge across agent runs.
+   * 负责加载和管理的内存实现
+   * 跨代理运行的持久上下文知识。
    */
   memory: AgentMemory;
 
   /**
-   * Observer used to emit context lifecycle events, such as
-   * context building, compression, truncation, and completion.
+   * 观察者用于发出上下文生命周期事件，例如
+   * 上下文构建、压缩、截断和完成。
    */
   observer: AgentObserver;
 
   /**
-   * Agent-level context providers executed during each run to
-   * collect additional runtime context.
+   * 每次运行期间执行的 Agent 级上下文提供器
+   * 收集额外的运行时上下文。
    *
-   * Examples:
-   * - workspace information
-   * - environment metadata
-   * - external knowledge sources
+   * 示例：
+   * - 工作区信息
+   * - 环境元数据
+   * - 外部知识来源
    */
   contextProviders?: readonly AgentContextProvider[];
 
   /**
-   * Component responsible for collecting raw context sources
-   * required to build the model transcript.
+   * 负责收集原始上下文源的组件
+   * 构建模型转录所需的。
    */
   collector?: ContextCollector;
 
   /**
-   * Pipeline responsible for transforming collected context into
-   * a model-ready transcript.
+   * 管道负责将收集到的上下文转换为
+   * 模型就绪的转录本。
    *
-   * Handles operations such as:
-   * - transcript projection
-   * - token budgeting
-   * - context compression
-   * - truncation
-   * - prompt assembly
+   * 处理诸如以下的操作：
+   * - 转录投影
+   * - 令牌预算
+   * - 上下文压缩
+   * - 截断
+   * - 提示词组装
    */
   pipeline?: ContextPipelineLike;
 
   /**
-   * Service responsible for resolving and building the system prompt
-   * used for the current agent execution.
+   * 负责解决和构建系统提示的服务
+   * 用于当前代理执行。
    */
   systemPromptService?: SystemPromptService;
 };
@@ -89,14 +89,14 @@ export type BuildModelRequestOptions = {
   tools?: readonly LLMTool[];
 };
 
-/** Builds model context and owns transcript mutation for assistant/tool turns. */
+/** 构建模型上下文并拥有助理/工具轮换的转录本突变。 */
 export class ContextManager {
   private readonly collector: ContextCollector;
   private readonly pipeline: ContextPipelineLike;
   private readonly systemPromptService: SystemPromptService;
   private readonly runStates = new WeakMap<AgentRunState, ContextManagerRunState>();
 
-  /** Creates a context manager with static agent-level context providers. */
+  /** 使用静态代理级上下文提供器创建上下文管理器。 */
   constructor(private readonly options: ContextManagerOptions) {
     this.collector =
       options.collector ??
@@ -109,7 +109,7 @@ export class ContextManager {
     this.systemPromptService = options.systemPromptService ?? new SystemPromptService();
   }
 
-  /** Initializes static context sources and the mutable transcript for a run. */
+  /** 初始化运行的静态上下文源和可变转录本。 */
   async prepare(run: AgentRunState): Promise<void> {
     const prompt = this.resolveSystemPrompt(run);
     const document = await this.collector.collect(run);
@@ -118,7 +118,7 @@ export class ContextManager {
     run.messages.push({role: "user", content: run.input.prompt});
   }
 
-  /** Builds a fresh model transcript with dynamic runtime context. */
+  /** 使用动态运行时上下文构建新的模型记录。 */
   async buildModelRequest(
     run: AgentRunState,
     options: BuildModelRequestOptions,
@@ -155,7 +155,7 @@ export class ContextManager {
     }
   }
 
-  /** Appends a normalized assistant response to the transcript. */
+  /** 将标准化的助理响应附加到记录中。 */
   appendAssistantResponse(run: AgentRunState, response: AgentModelResponse): void {
     run.messages.push({
       role: "assistant",
@@ -164,7 +164,7 @@ export class ContextManager {
     });
   }
 
-  /** Appends model-readable tool result messages to the transcript. */
+  /** 将模型可读的工具结果消息附加到记录中。 */
   appendToolResults(run: AgentRunState, toolResults: readonly AgentToolResult[]): void {
     for (const toolResult of toolResults) {
       run.messages.push({
@@ -176,7 +176,7 @@ export class ContextManager {
     }
   }
 
-  /** Gives the memory implementation a chance to persist run knowledge. */
+  /** 为内存实现提供了保存运行知识的机会。 */
   async save(run: AgentRunState): Promise<void> {
     await this.options.memory.saveRunMemory?.(run);
   }
@@ -243,7 +243,7 @@ export class ContextManager {
   }
 }
 
-/** Creates the default context manager. */
+/** 创建默认上下文管理器。 */
 export function createContextManager(options: ContextManagerOptions): ContextManager {
   return new ContextManager(options);
 }

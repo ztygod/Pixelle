@@ -82,7 +82,7 @@ type TestContextPipelineOptions = {
   tokenEstimator?: TokenEstimator;
 };
 
-/** Test-only composition proving the four context layers work together. */
+/** 仅测试组合证明四个上下文层可以协同工作。 */
 class TestContextPipeline {
   private readonly tokenEstimator: TokenEstimator;
   private readonly budgeter: ContextBudgeter;

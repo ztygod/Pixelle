@@ -4,7 +4,7 @@ import {ToolError} from "../tool-error.js";
 import {okToolResult} from "../tool-result.js";
 import type {Tool, ToolContext} from "../types.js";
 
-/** Successful data returned by the built-in web_fetch tool. */
+/** 内置web_fetch工具返回成功数据。 */
 export type WebFetchResultData = {
   requestedUrl: string;
   finalUrl: string;
@@ -17,7 +17,7 @@ export type WebFetchResultData = {
   maxLength: number;
 };
 
-/** Structured failure details returned by the built-in web_fetch tool. */
+/** 内置 web_fetch 工具返回的结构化故障详细信息。 */
 export type WebFetchFailureDetails = Omit<
   WebFetchResultData,
   "text" | "truncated" | "maxLength"
@@ -56,17 +56,18 @@ const webFetchParameters = z.object({
     .describe("Maximum time in milliseconds to wait for the HTTP request."),
 });
 
-/** Tool that fetches text from a known HTTP(S) URL when network permission is granted. */
+/** 当授予网络权限时，从已知 HTTP(S) URL 获取文本的工具。 */
 export const webFetchTool: Tool<typeof webFetchParameters, WebFetchResultData> = {
   definition: {
     name: "web_fetch",
+    trusted: true,
+    annotations: {readOnlyHint: true, idempotentHint: true, openWorldHint: true},
     description:
       "Read text from a specific known HTTP or HTTPS URL. Use this only when the caller already has the exact URL. This tool does not search, discover pages, crawl, or recursively fetch links. Returns HTTP metadata and capped response text. Requires network permission.",
     parameters: webFetchParameters,
   },
   async execute(input, context) {
-    requireNetworkPermission(context, "web_fetch");
-
+    requireDirectNetworkPermission(context);
     const requestedUrl = parseHttpUrl(input.url, "web_fetch");
     const maxLength = input.maxLength ?? DEFAULT_WEB_FETCH_MAX_LENGTH;
     const timeoutMs = input.timeoutMs ?? DEFAULT_WEB_FETCH_TIMEOUT_MS;
@@ -131,13 +132,12 @@ export const webFetchTool: Tool<typeof webFetchParameters, WebFetchResultData> =
   },
 };
 
-/** Ensures the current run granted network access before issuing a fetch. */
-function requireNetworkPermission(context: ToolContext, toolName: string): void {
-  if (!context.permissions?.network) {
+function requireDirectNetworkPermission(context: ToolContext): void {
+  if (!context.policyEvaluated && !context.permissions?.network) {
     throw new ToolError({
       code: "TOOL_PERMISSION_DENIED",
       message: "Network permission is required.",
-      toolName,
+      toolName: "web_fetch",
     });
   }
 }

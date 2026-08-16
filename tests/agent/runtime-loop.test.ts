@@ -221,6 +221,7 @@ describe("Agent runtime loop", () => {
     const echoTool: Tool<z.ZodObject<{text: z.ZodString}>, {text: string}> = {
       definition: {
         name: "echo",
+        trusted: true,
         description: "Echo text.",
         parameters: z.object({text: z.string()}),
       },
@@ -288,6 +289,7 @@ describe("Agent runtime loop", () => {
     registry.register({
       definition: {
         name: "large_output",
+        trusted: true,
         description: "Returns a large output.",
         parameters: z.object({label: z.string()}),
       },
@@ -362,6 +364,7 @@ describe("Agent runtime loop", () => {
     registry.register({
       definition: {
         name: "fail",
+        trusted: true,
         description: "Fails.",
         parameters: z.object({}),
       },
@@ -416,6 +419,7 @@ describe("Agent runtime loop", () => {
     registry.register({
       definition: {
         name: "echo",
+        trusted: true,
         description: "Echo text.",
         parameters: z.object({text: z.string()}),
       },
@@ -476,6 +480,7 @@ describe("Agent runtime loop", () => {
     registry.register({
       definition: {
         name: "timeout",
+        trusted: true,
         description: "Returns a timeout result.",
         parameters: z.object({}),
       },
@@ -484,6 +489,7 @@ describe("Agent runtime loop", () => {
     registry.register({
       definition: {
         name: "abort",
+        trusted: true,
         description: "Returns an abort result.",
         parameters: z.object({}),
       },
@@ -534,6 +540,7 @@ describe("Agent runtime loop", () => {
     registry.register({
       definition: {
         name: "echo",
+        trusted: true,
         description: "Echo text.",
         parameters: z.object({text: z.string()}),
       },
@@ -570,6 +577,7 @@ describe("Agent runtime loop", () => {
     registry.register({
       definition: {
         name: "echo",
+        trusted: true,
         description: "Echo text.",
         parameters: z.object({text: z.string()}),
       },
@@ -624,6 +632,7 @@ describe("Agent runtime loop", () => {
     registry.register({
       definition: {
         name: "echo",
+        trusted: true,
         description: "Echo text.",
         parameters: z.object({text: z.string()}),
       },
@@ -675,6 +684,7 @@ describe("Agent runtime loop", () => {
     registry.register({
       definition: {
         name: "inspect_context",
+        trusted: true,
         description: "Inspect tool context.",
         parameters: z.object({}),
       },

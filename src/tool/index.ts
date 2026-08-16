@@ -24,6 +24,10 @@ export {errorToolResult, okToolResult} from "./tool-result.js";
 export {inferToolTarget} from "./tool-target.js";
 export {ToolRunner} from "./tool-runner.js";
 export {
+  DEFAULT_MODEL_TOOL_RESULT_MAX_LENGTH,
+  projectToolResultForModel,
+} from "./tool-result-projector.js";
+export {
   DEFAULT_WEB_FETCH_MAX_LENGTH,
   DEFAULT_WEB_FETCH_TIMEOUT_MS,
   MAX_WEB_FETCH_MAX_LENGTH,
@@ -42,6 +46,7 @@ export type {
   Tool,
   ToolContext,
   ToolDefinition,
+  ToolAnnotations,
   ToolExecute,
   ToolFileWriter,
   ToolParameterSchema,
@@ -51,7 +56,7 @@ export type {
   ToolStreamChunk,
 } from "./types.js";
 
-/** Creates the standard tool registry used by Agent when no custom registry is supplied. */
+/** 当未提供自定义注册表时，创建代理使用的标准工具注册表。 */
 export function createDefaultToolRegistry(): ToolRegistry {
   const registry = new ToolRegistry();
 

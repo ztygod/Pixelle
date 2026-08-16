@@ -1,12 +1,12 @@
 import type {ContextSection, ContextSource} from "../types.js";
 
-/** Strategy used to order context sections. */
+/** 用于对上下文部分进行排序的策略。 */
 export interface ContextPriorityPolicy {
   priorityOf(section: ContextSection): number;
   compare(left: ContextSection, right: ContextSection): number;
 }
 
-/** Default priority policy with explicit priority taking precedence. */
+/** 具有显式优先级的默认优先级策略优先。 */
 export class DefaultContextPriorityPolicy implements ContextPriorityPolicy {
   priorityOf(section: ContextSection): number {
     return section.priority ?? priorityForSource(section.source);

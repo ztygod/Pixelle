@@ -5,7 +5,7 @@ import {AgentConfigInputSchema, AgentConfigSchema} from "./schema.js";
 import type {AgentConfig, AgentConfigInput, LoadAgentConfigOptions} from "./types.js";
 
 const DEFAULT_CONFIG_FILE = "pixelle.toml";
-/** Loads pixelle.toml and validates it as a complete AgentConfig. */
+/** 加载 pixelle.toml 并将其验证为完整的 AgentConfig。 */
 export async function loadAgentConfig(
   options: LoadAgentConfigOptions = {},
 ): Promise<AgentConfig> {

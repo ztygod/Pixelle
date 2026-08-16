@@ -1,7 +1,12 @@
 import type {z} from "zod";
-import type {CommandPolicyLike, WorkspaceProfile} from "../runtime/index.js";
+import type {
+  ApprovalGrant,
+  CommandPolicyLike,
+  ToolPolicyLike,
+  WorkspaceProfile,
+} from "../runtime/index.js";
 
-/** Successful result returned by a tool after completing its work. */
+/** 工具完成工作后返回的成功结果。 */
 export type ToolSuccessResult<TData = unknown> = {
   ok: true;
   message: string;
@@ -9,7 +14,7 @@ export type ToolSuccessResult<TData = unknown> = {
   display?: ToolResultDisplay;
 };
 
-/** Error result returned by a tool when the failure should be reported to the model. */
+/** 当应向模型报告故障时工具返回的错误结果。 */
 export type ToolErrorResult<TData = unknown> = {
   ok: false;
   message: string;
@@ -18,7 +23,7 @@ export type ToolErrorResult<TData = unknown> = {
   display?: ToolResultDisplay;
 };
 
-/** Normalized result shape produced by every tool implementation. */
+/** 每个工具实现产生的标准化结果形状。 */
 export type ToolResult<TData = unknown> = ToolSuccessResult<TData> | ToolErrorResult;
 
 export type ToolResultDisplayKind =
@@ -31,7 +36,7 @@ export type ToolResultDisplayKind =
   | "text"
   | "json";
 
-/** Optional UI-oriented metadata tools can return without changing their data contract. */
+/** 可选的面向 UI 的元数据工具可以在不更改其数据契约的情况下返回。 */
 export type ToolResultDisplay = {
   kind?: ToolResultDisplayKind;
   title?: string;
@@ -42,7 +47,7 @@ export type ToolResultDisplay = {
   truncated?: boolean;
 };
 
-/** Incremental output chunk emitted while a tool is still running. */
+/** 当工具仍在运行时发出增量输出块。 */
 export type ToolStreamChunk =
   | {
       type: "stdout" | "stderr" | "log";
@@ -65,17 +70,32 @@ export type ToolStreamChunk =
       metadata?: Record<string, unknown>;
     };
 
-/** Zod schema used to validate model-provided tool input before execution. */
+/** 用于在执行前验证模型所提供工具输入的 Zod 模式。 */
 export type ToolParameterSchema = z.ZodTypeAny;
 
-/** Public description and input schema exposed to LLM providers. */
+export type ToolAnnotations = {
+  readOnlyHint?: boolean;
+  destructiveHint?: boolean;
+  idempotentHint?: boolean;
+  openWorldHint?: boolean;
+};
+
+/** 向 LLM 提供者公开的公共描述和输入模式。 */
 export type ToolDefinition = {
   name: string;
   description: string;
   parameters: ToolParameterSchema;
+  /** Optional runtime schema used to validate successful structured output. */
+  outputSchema?: ToolParameterSchema;
+  /** Stable behavioral hints used by scheduling, UI, and policy layers. */
+  annotations?: ToolAnnotations;
+  /** Only host-owned tools should set this. External declarations remain untrusted. */
+  trusted?: boolean;
+  /** Default execution deadline for this tool. */
+  timeoutMs?: number | false;
 };
 
-/** Runtime capabilities granted to tools for the current agent run. */
+/** 授予当前代理运行工具的运行时功能。 */
 export type ToolPermissions = {
   readFile?: boolean;
   writeFile?: boolean;
@@ -83,7 +103,7 @@ export type ToolPermissions = {
   shell?: boolean;
 };
 
-/** Optional writer abstraction used by the agent to track file changes. */
+/** 代理使用可选的编写器抽象来跟踪文件更改。 */
 export type ToolFileWriter = {
   writeFile(
     relativePath: string,
@@ -91,7 +111,7 @@ export type ToolFileWriter = {
   ): Promise<{path: string; bytesWritten: number}>;
 };
 
-/** Execution context shared with tools by ToolRunner. */
+/** 执行上下文由 ToolRunner 与工具共享。 */
 export type ToolContext = {
   workspaceRoot: string;
   signal?: AbortSignal;
@@ -99,10 +119,16 @@ export type ToolContext = {
   fileWriter?: ToolFileWriter;
   workspaceProfile?: WorkspaceProfile;
   commandPolicy?: CommandPolicyLike;
+  /** 统一的工具执行前策略；通常由 ToolRunner 注入默认实现。 */
+  toolPolicy?: ToolPolicyLike;
+  /** 用户针对完全相同调用签发的一次性审批凭证。 */
+  approvalGrant?: ApprovalGrant;
+  /** 内部标记：本次调用已经通过 ToolRunner 的统一策略检查。 */
+  policyEvaluated?: boolean;
   emitStream?: (chunk: ToolStreamChunk) => void | Promise<void>;
 };
 
-/** Implementation function for a tool after ToolRunner validates its input. */
+/** ToolRunner 验证其输入后工具的实现函数。 */
 export type ToolExecute<
   TParameters extends ToolParameterSchema = ToolParameterSchema,
   TResult = unknown,
@@ -111,7 +137,7 @@ export type ToolExecute<
   context: ToolContext,
 ) => Promise<ToolResult<TResult>> | ToolResult<TResult>;
 
-/** Runtime tool contract registered with ToolRegistry and executed by ToolRunner. */
+/** 运行时工具合约注册到 ToolRegistry 并由 ToolRunner 执行。 */
 export type Tool<
   TParameters extends ToolParameterSchema = ToolParameterSchema,
   TResult = unknown,

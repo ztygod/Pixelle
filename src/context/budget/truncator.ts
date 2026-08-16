@@ -15,7 +15,7 @@ export type TruncateContextResult = {
   sectionUsages: ContextSectionUsage[];
 };
 
-/** Truncates formatted context blocks to the runtime context budget. */
+/** 将格式化的上下文块截断为运行时上下文预算。 */
 export class ContextTruncator {
   private readonly tokenEstimator: TokenEstimator;
 

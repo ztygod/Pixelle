@@ -1,6 +1,6 @@
 import type {ToolErrorResult, ToolResult, ToolSuccessResult} from "./types.js";
 
-/** Creates the standard success result returned by tool implementations. */
+/** 创建工具实现返回的标准成功结果。 */
 export function okToolResult<TData>(
   message: string,
   data: TData,
@@ -14,7 +14,7 @@ export function okToolResult<TData>(
   };
 }
 
-/** Creates the standard error result returned by tools for model-visible failures. */
+/** 创建工具针对模型可见故障返回的标准错误结果。 */
 export function errorToolResult<TData = unknown>(
   message: string,
   code: string,

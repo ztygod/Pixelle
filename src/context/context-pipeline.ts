@@ -39,9 +39,9 @@ export interface ContextPipelineLike {
 }
 
 /**
- * Advanced composition options for the context build algorithm.
+ * 上下文构建算法的高级组合选项。
  *
- * Allows replacing individual pipeline stages with custom implementations.
+ * 允许用自定义实现替换各个管道阶段。
  */
 export type ContextPipelineOptions = {
   transcriptProjector?: TranscriptProjector;
@@ -60,22 +60,22 @@ export type DefaultContextPipelineOptions = ContextPipelineOptions & {
 };
 
 /**
- * Coordinates the context construction pipeline before an LLM request.
+ * 在 LLM 请求之前协调上下文构建管道。
  *
- * The pipeline is responsible for:
+ * 管道负责：
  *
- * 1. Projecting internal transcripts into model-compatible messages.
- * 2. Calculating token budgets and allocating context space.
- * 3. Compacting conversation history when necessary.
- * 4. Compressing context sections to reduce token usage.
- * 5. Truncating low-priority context when limits are exceeded.
- * 6. Assembling the final system prompt and message list.
- * 7. Estimating final request size.
- * 8. Producing diagnostics for observability.
- * 9. Enforcing model context window constraints.
+ * 1. 将内部记录投射到模型兼容的消息中。
+ * 2. 计算令牌预算并分配上下文空间。
+ * 3. 必要时压缩对话历史记录。
+ * 4. 压缩上下文部分以减少令牌使用。
+ * 5. 当超出限制时截断低优先级上下文。
+ * 6. 组装最终的系统提示和消息列表。
+ * 7. 估计最终请求大小。
+ * 8. 生成可观察性诊断。
+ * 9. 实施模型上下文窗口约束。
  *
- * ContextManager should only coordinate this pipeline and should not
- * depend on individual optimization strategies.
+ * ContextManager 应该只协调这个管道，而不应该
+ * 取决于个人的优化策略。
  */
 export class ContextPipeline implements ContextPipelineLike {
   private readonly transcriptProjector: TranscriptProjector;
@@ -121,7 +121,7 @@ export class ContextPipeline implements ContextPipelineLike {
     this.promptAssembler = options.promptAssembler ?? new PromptAssembler();
   }
 
-  /** Executes the complete context build and validates the final request budget. */
+  /** 执行完整的上下文构建并验证最终请求预算。 */
   async build(input: ContextPipelineBuildInput): Promise<ContextPipelineBuildResult> {
     const tools = input.tools ?? [];
     let projection = this.transcriptProjector.project(input.document.transcript);

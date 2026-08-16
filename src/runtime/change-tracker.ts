@@ -61,7 +61,7 @@ export class ChangeTracker {
     };
   }
 
-  /** Returns the run-level cumulative change set, including uncheckpointed writes. */
+  /** 返回运行级别累积更改集，包括未检查点写入。 */
   createCurrentChangeSet(): ChangeSet | undefined {
     if (!this.files.size) {
       return undefined;
@@ -86,7 +86,7 @@ export class ChangeTracker {
     return {changeSet, path: checkpointPath};
   }
 
-  /** Restores every file to its state before the first write in this run. */
+  /** 将每个文件恢复到本次运行中第一次写入之前的状态。 */
   async rollbackAll(): Promise<RollbackResult> {
     const changeSet = this.createCurrentChangeSet();
     if (!changeSet) {

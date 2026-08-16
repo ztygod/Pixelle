@@ -1,6 +1,6 @@
 import {z} from "zod";
 
-/** Validates the LLM section of pixelle.toml. */
+/** 验证 pixelle.toml 的 LLM 部分。 */
 export const LLMConfigSchema = z.object({
   provider: z.enum(["openai-compatible", "anthropic"]),
   model: z.string().min(1),
@@ -12,7 +12,7 @@ export const LLMConfigSchema = z.object({
   baseUrl: z.string().url().optional(),
 });
 
-/** Validates runtime controls for agent execution. */
+/** 验证代理执行的运行时控制。 */
 export const RuntimeConfigSchema = z
   .object({
     maxIterations: z.number().int().positive(),
@@ -41,7 +41,7 @@ export const TraceConfigSchema = z.object({
   directory: z.string().min(1),
 });
 
-/** Validates the complete agent configuration returned to callers. */
+/** 验证返回给调用者的完整代理配置。 */
 export const AgentConfigSchema = z.object({
   llm: LLMConfigSchema,
   runtime: RuntimeConfigSchema,
@@ -50,7 +50,7 @@ export const AgentConfigSchema = z.object({
   trace: TraceConfigSchema,
 });
 
-/** Validates partial TOML input before environment overrides complete it. */
+/** 在环境覆盖完成之前验证部分 TOML 输入。 */
 export const AgentConfigInputSchema = z.object({
   llm: LLMConfigSchema.partial().optional(),
   runtime: RuntimeConfigSchema.partial().optional(),

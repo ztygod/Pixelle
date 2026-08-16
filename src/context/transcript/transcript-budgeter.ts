@@ -12,12 +12,12 @@ export type TranscriptSummaryInput = {
   previousSummary?: string;
 };
 
-/** Optional async semantic summarizer. Implementations must not mutate the input transcript. */
+/** 可选的异步语义摘要器。实现不得改变输入转录本。 */
 export interface TranscriptSummarizer {
   summarize(input: TranscriptSummaryInput): Promise<string>;
 }
 
-/** Semantic summarizer backed by an LLM client and intentionally exposed without tools. */
+/** 由 LLM 客户端支持的语义摘要器，并且有意在没有工具的情况下公开。 */
 export class ModelTranscriptSummarizer implements TranscriptSummarizer {
   constructor(private readonly client: BaseLLMClient) {}
 

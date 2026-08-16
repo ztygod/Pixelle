@@ -1,4 +1,4 @@
-// Layer 1: collection
+// 第一层：集合
 export {ContextCollector} from "./collector/context-collector.js";
 export type {
   CollectContextOptions,
@@ -13,10 +13,10 @@ export type {
   DefaultContextPipelineOptions,
 } from "./context-pipeline.js";
 
-// Layer 2: transcript projection
+// 第 2 层：转录本投影
 export {TranscriptProjector} from "./transcript/transcript-projector.js";
 
-// Layer 3: budgeting and compression
+// 第三层：预算和压缩
 export {ContextBudgeter} from "./budget/context-budgeter.js";
 export {ContextWindowExceededError} from "./errors.js";
 export type {ContextWindowBreakdown} from "./errors.js";
@@ -60,11 +60,11 @@ export type {
 export {ContextTruncator, truncateTextToTokens} from "./budget/truncator.js";
 export type {TruncateContextResult} from "./budget/truncator.js";
 
-// Layer 4: prompt assembly
+// 第四层：提示组装
 export {formatContextSection} from "./assembly/context-formatter.js";
 export {PromptAssembler} from "./assembly/prompt-assembler.js";
 
-// Shared contracts
+// 共享合约
 export type {
   BudgetedContext,
   BuildContextDiagnostics,

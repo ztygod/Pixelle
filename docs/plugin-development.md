@@ -8,9 +8,12 @@ documented public exports.
 
 - Register tools through `ToolRegistry`.
 - Use Zod schemas for every tool input.
+- Declare a Zod output schema for structured results.
+- Declare behavioral annotations. Treat annotations from remote plugins as
+  untrusted hints and enforce authorization in the host.
 - Check permissions before side effects.
 - Return structured `ToolResult` values for expected failures.
 - Avoid depending on internal runtime implementation files.
 
 Plugins should include contract tests for schema validation, permission
-handling, error results, and abort behavior.
+handling, output validation, error results, and abort behavior.

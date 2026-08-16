@@ -50,7 +50,7 @@ import type {
   WorkspaceService,
 } from "./runtime/index.js";
 
-/** Reason why an agent run stopped. */
+/** 代理运行停止的原因。 */
 export type AgentStopReason = "completed" | "max_iterations" | "aborted" | "error";
 
 export type AgentFinalizationIssue = {
@@ -64,7 +64,7 @@ export type AgentFinalization = {
   issues: AgentFinalizationIssue[];
 };
 
-/** Context that can be injected into the reserved runtime context section. */
+/** 可以注入到保留的运行时上下文部分的上下文。 */
 export type AgentContextValue =
   | string
   | {
@@ -73,7 +73,7 @@ export type AgentContextValue =
       priority?: number;
     };
 
-/** Deferred context provider used to attach dynamic runtime context. */
+/** 用于附加动态运行时上下文的延迟上下文提供器。 */
 export type AgentContextProvider = {
   name: string;
   critical?: boolean;
@@ -87,7 +87,7 @@ export type AgentContextProvider = {
   ): Promise<AgentContextValue>;
 };
 
-/** User-facing input for one agent run. */
+/** 一次代理运行的面向用户的输入。 */
 export type AgentRunInput = {
   prompt: string;
   mode?: "ask" | "edit";
@@ -107,7 +107,7 @@ export type AgentRunInput = {
   signal?: AbortSignal;
 };
 
-/** Mutable per-run state shared with middleware and context providers. */
+/** 与中间件和上下文提供者共享可变的每次运行状态。 */
 export type AgentRunContext = {
   agent: Agent;
   config: AgentRuntimeConfig;
@@ -127,30 +127,30 @@ export type AgentRunContext = {
   }>;
 };
 
-/** Model request enriched with agent trace data. */
+/** 通过代理跟踪数据丰富模型请求。 */
 export type AgentModelRequest = LLMGenerateInput & {
   iteration: number;
   runId: string;
 };
 
-/** Model response enriched with agent trace data. */
+/** 通过代理跟踪数据丰富模型响应。 */
 export type AgentModelResponse = LLMResponse & {
   iteration: number;
   runId: string;
 };
 
-/** Tool call enriched with the loop iteration that produced it. */
+/** 工具调用通过生成它的循环迭代而丰富。 */
 export type AgentToolCall = LLMToolCall & {
   iteration: number;
 };
 
-/** Structured result for one executed tool call. */
+/** 一个已执行工具调用的结构化结果。 */
 export type AgentToolResult = {
   call: AgentToolCall;
   result: ToolResult;
 };
 
-/** Complete result returned by Agent.run(). */
+/** Agent.run() 返回的完整结果。 */
 export type AgentRunResult = {
   runId: string;
   sessionId: string;
@@ -171,7 +171,7 @@ export type AgentRunResult = {
   finalization: AgentFinalization;
 };
 
-/** Lifecycle hooks for observing or mutating agent execution. */
+/** 用于观察或改变 Agent 执行过程的生命周期钩子。 */
 export type AgentMiddleware = {
   beforeAgentRun?(context: AgentRunContext): void | Promise<void>;
   afterAgentRun?(
@@ -196,7 +196,7 @@ export type AgentMiddleware = {
   ): AgentToolResult | void | Promise<AgentToolResult | void>;
 };
 
-/** Runtime config accepted by the agent after config loading. */
+/** 配置加载后代理接受运行时配置。 */
 export type AgentRuntimeConfig = {
   llm?: AgentConfig["llm"];
   runtime: RuntimeConfig;
@@ -205,7 +205,7 @@ export type AgentRuntimeConfig = {
   trace?: TraceConfig;
 };
 
-/** Constructor options for wiring the agent to LLM, tools, events, and hooks. */
+/** 用于将 Agent 连接到 LLM、工具、事件和钩子的构造函数选项。 */
 export type AgentOptions = {
   config: AgentRuntimeConfig | AgentConfig;
   model?: ModelRuntime;

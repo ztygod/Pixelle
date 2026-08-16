@@ -1,4 +1,4 @@
-/** Public exports for the modular agent runtime subsystem. */
+/** 模块化代理运行时子系统的公共导出。 */
 export {ChangeRuntime, createChangeRuntime} from "./change-runtime.js";
 export type {ChangeRuntimeOptions} from "./change-runtime.js";
 export {ContextManager, createContextManager} from "./context-manager.js";

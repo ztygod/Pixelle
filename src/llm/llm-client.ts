@@ -9,7 +9,7 @@ import type {
   LLMStreamInput,
 } from "./types.js";
 
-/** Public LLM facade that selects the configured provider adapter. */
+/** 根据配置选择提供器适配器的公共 LLM 门面。 */
 export class LLMClient extends BaseLLMClient {
   private readonly providerClient: BaseLLMClient;
 

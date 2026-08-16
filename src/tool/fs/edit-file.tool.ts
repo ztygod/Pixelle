@@ -22,19 +22,27 @@ const editFileParameters = z.object({
     .describe("Replace every occurrence. Defaults to false and requires one match."),
 });
 
-/** Tool that performs exact-text replacements in an existing UTF-8 workspace file. */
+/** 在现有 UTF-8 工作区文件中执行精确文本替换的工具。 */
 export const editFileTool: Tool<
   typeof editFileParameters,
   {path: string; replacements: number; bytesWritten: number}
 > = {
   definition: {
     name: "edit_file",
+    trusted: true,
+    annotations: {destructiveHint: true, idempotentHint: false, openWorldHint: false},
     description:
       "Edit an existing UTF-8 file by replacing exact text inside workspaceRoot. Use this for focused code changes after read_file. By default the oldText must appear exactly once; set replaceAll only when every occurrence should change. Returns the normalized path, replacement count, and bytes written.",
     parameters: editFileParameters,
   },
   async execute(input, context) {
-    requireWritePermission(context, "edit_file");
+    if (!context.policyEvaluated && !context.permissions?.writeFile) {
+      throw new ToolError({
+        code: "TOOL_PERMISSION_DENIED",
+        message: "File write permission is required.",
+        toolName: "edit_file",
+      });
+    }
     throwIfAborted(context, "edit_file");
 
     const safePath = resolveWorkspacePath(context.workspaceRoot, input.path);
@@ -121,17 +129,6 @@ async function fallbackWrite(
 /** Counts exact, non-overlapping occurrences of a search string. */
 function countOccurrences(text: string, search: string): number {
   return text.split(search).length - 1;
-}
-
-/** Ensures this run granted write access to workspace files. */
-function requireWritePermission(context: ToolContext, toolName: string): void {
-  if (!context.permissions?.writeFile) {
-    throw new ToolError({
-      code: "TOOL_PERMISSION_DENIED",
-      message: "File write permission is required.",
-      toolName,
-    });
-  }
 }
 
 /** Throws a structured tool error when the run was cancelled. */
