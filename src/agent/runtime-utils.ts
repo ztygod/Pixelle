@@ -13,6 +13,7 @@ import {
   type ToolPermissions,
   type ToolStreamChunk,
   type ToolResult,
+  projectToolResultForModel,
 } from "../tool/index.js";
 import type {AgentRunInput, AgentRuntimeConfig, RunInternalOptions} from "./types.js";
 
@@ -120,7 +121,7 @@ export function createToolContext(input: {
 }
 
 export function stringifyToolResult(result: ToolResult): string {
-  return JSON.stringify(result);
+  return projectToolResultForModel(result);
 }
 
 /** 汇总多次模型调用的提供器用量，同时保留未知字段。 */

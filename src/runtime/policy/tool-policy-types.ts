@@ -8,6 +8,7 @@ export type RuntimeAction =
   | {kind: "filesystem.write"; path: string}
   | {kind: "command.execute"; command: string; decision: CommandPolicyDecision}
   | {kind: "network.fetch"; url: string}
+  | {kind: "extension.execute"; toolName: string; trusted: true}
   | {kind: "unknown"; toolName: string};
 
 /** 一次工具调用的统一策略输入。 */
@@ -18,6 +19,7 @@ export type ToolPolicyRequest = {
   permissions?: ToolPermissions;
   approvalGrant?: ApprovalGrant;
   commandPolicyDecision?: CommandPolicyDecision;
+  trustedTool?: boolean;
 };
 
 /** 询问决策提出的诱导信息，调用方批准后可据此生成快照收益。 */

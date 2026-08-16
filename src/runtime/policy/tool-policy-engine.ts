@@ -134,7 +134,15 @@ export class ToolPolicyEngine implements ToolPolicyLike {
     }
 
     return {
-      actions: [{kind: "unknown", toolName: request.toolName}],
+      actions: [
+        request.trustedTool
+          ? {
+              kind: "extension.execute" as const,
+              toolName: request.toolName,
+              trusted: true,
+            }
+          : {kind: "unknown" as const, toolName: request.toolName},
+      ],
       arguments: argumentsCopy,
     };
   }
@@ -270,13 +278,20 @@ function decideAction(
         approvalMessage: command.approvalMessage,
       };
     }
-    case "unknown":
-      // 自定义工具的实现代码属于宿主侧可信扩展；内置工具仍必须全部声明参数级动作。
+    case "extension.execute":
       return {
         effect: "allow",
         risk: "medium",
         ruleId: "tool.trusted-extension",
-        reason: "允许宿主注册的自定义工具执行。",
+        reason: "允许宿主显式信任的扩展工具执行。",
+      };
+    case "unknown":
+      return {
+        effect: "ask",
+        risk: "high",
+        ruleId: "tool.unclassified-extension",
+        reason: "未分类的扩展工具需要用户确认。",
+        approvalMessage: `是否允许执行扩展工具 ${action.toolName}？`,
       };
   }
 }

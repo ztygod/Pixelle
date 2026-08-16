@@ -43,6 +43,8 @@ const globParameters = z.object({
 export const globTool: Tool<typeof globParameters, {paths: string[]}> = {
   definition: {
     name: "glob",
+    trusted: true,
+    annotations: {readOnlyHint: true, idempotentHint: true, openWorldHint: false},
     description:
       "Find files by path or filename inside workspaceRoot. Use this to explore project structure or locate candidate files before read_file or write_file. This does not search file contents; use grep when you need to find text inside files. Returns workspace-relative file paths and skips common generated directories.",
     parameters: globParameters,

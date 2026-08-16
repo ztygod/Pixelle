@@ -6,6 +6,27 @@ import {describe, expect, it} from "vitest";
 import {createApprovalGrant, createToolPolicyEngine} from "../src/runtime/index.js";
 
 describe("ToolPolicyEngine", () => {
+  it("未分类扩展默认询问，只有宿主显式信任后才放行", async () => {
+    const workspaceRoot = await createWorkspace();
+    const policy = createToolPolicyEngine();
+    const request = {
+      toolName: "plugin.deploy",
+      arguments: {environment: "production"},
+      workspaceRoot,
+    };
+
+    await expect(policy.evaluate(request)).resolves.toMatchObject({
+      effect: "ask",
+      ruleId: "tool.unclassified-extension",
+    });
+    await expect(policy.evaluate({...request, trustedTool: true})).resolves.toMatchObject(
+      {
+        effect: "allow",
+        ruleId: "tool.trusted-extension",
+      },
+    );
+  });
+
   it("允许工作区读取和代码搜索", async () => {
     const workspaceRoot = await createWorkspace();
     const policy = createToolPolicyEngine();

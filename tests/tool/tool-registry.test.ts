@@ -393,4 +393,38 @@ describe("ToolRunner", () => {
       data: {text: "hello"},
     });
   });
+
+  it("validates successful output when an output schema is declared", async () => {
+    const registry = new ToolRegistry();
+    registry.register({
+      definition: {
+        name: "invalid_output",
+        description: "Returns output that violates its contract.",
+        parameters: z.object({}),
+        outputSchema: z.object({value: z.string()}),
+      },
+      execute: () => okToolResult("Produced output.", {value: 42}),
+    });
+
+    await expect(
+      new ToolRunner(registry).run("invalid_output", {}, {workspaceRoot: process.cwd()}),
+    ).resolves.toMatchObject({ok: false, code: "TOOL_INVALID_OUTPUT"});
+  });
+
+  it("uses a tool-level timeout when no call override is supplied", async () => {
+    const registry = new ToolRegistry();
+    registry.register({
+      definition: {
+        name: "short_timeout",
+        description: "Never resolves.",
+        parameters: z.object({}),
+        timeoutMs: 1,
+      },
+      execute: () => new Promise(() => undefined),
+    });
+
+    await expect(
+      new ToolRunner(registry).run("short_timeout", {}, {workspaceRoot: process.cwd()}),
+    ).resolves.toMatchObject({ok: false, code: "TOOL_TIMEOUT", data: {timeoutMs: 1}});
+  });
 });

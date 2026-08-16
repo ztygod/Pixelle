@@ -33,6 +33,8 @@ export const writeFileTool: Tool<
 > = {
   definition: {
     name: "write_file",
+    trusted: true,
+    annotations: {destructiveHint: true, idempotentHint: true, openWorldHint: false},
     description:
       "Write complete UTF-8 content to a file inside workspaceRoot, creating parent directories when needed. Use this only when you intend to create or replace a whole file. Before changing an existing file, read_file should usually be called first to understand the current content. This tool cannot write outside workspaceRoot. Returns the normalized path and byte count written.",
     parameters: writeFileParameters,

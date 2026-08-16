@@ -48,6 +48,8 @@ type BashResult = {
 export const bashTool: Tool<typeof bashParameters, BashResult> = {
   definition: {
     name: "bash",
+    trusted: true,
+    annotations: {destructiveHint: true, idempotentHint: false, openWorldHint: true},
     description:
       "Execute a shell command from workspaceRoot when a project command, build, test, typecheck, or command-line inspection is the right tool. Do not use this for simple file reads, writes, path discovery, or content search when read_file, write_file, glob, or grep are more precise. Commands run with workspaceRoot as cwd, can have side effects, and require explicit shell permission. Returns stdout, stderr, exit code, cwd, command, and timeout status.",
     parameters: bashParameters,

@@ -27,6 +27,8 @@ export const readFileTool: Tool<
 > = {
   definition: {
     name: "read_file",
+    trusted: true,
+    annotations: {readOnlyHint: true, idempotentHint: true, openWorldHint: false},
     description:
       "Read the UTF-8 contents of a specific file inside workspaceRoot when you already know the exact relative path. Do not use this to explore the whole project; use glob first to find candidate paths. Do not use this to search text across files; use grep for content search. Returns the normalized workspace-relative path and full file content.",
     parameters: readFileParameters,

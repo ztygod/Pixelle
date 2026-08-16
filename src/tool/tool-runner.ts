@@ -61,7 +61,11 @@ export class ToolRunner {
     options: ToolRunOptions = {},
   ): Promise<ToolResult> {
     const callId = options.callId ?? this.createCallId();
-    const timeoutMs = resolveTimeoutMs(options.timeoutMs, this.defaultTimeoutMs);
+    const tool = this.registry.get(name);
+    const timeoutMs = resolveTimeoutMs(
+      options.timeoutMs ?? toolTimeoutOverride(tool) ?? inputTimeoutOverride(input),
+      this.defaultTimeoutMs,
+    );
     const startedAt = this.now();
 
     await this.emitEvent({
@@ -73,8 +77,6 @@ export class ToolRunner {
       timeoutMs,
       metadata: options.metadata,
     });
-
-    const tool = this.registry.get(name);
 
     if (!tool) {
       return await this.finalize({
@@ -131,6 +133,7 @@ export class ToolRunner {
       permissions: context.permissions,
       approvalGrant: options.approvalGrant ?? context.approvalGrant,
       commandPolicyDecision,
+      trustedTool: tool.definition.trusted === true,
     });
 
     if (policyDecision && policyDecision.effect !== "allow") {
@@ -209,13 +212,14 @@ export class ToolRunner {
         });
       }
 
+      const validatedOutcome = validateToolOutput(tool, outcome);
       return await this.finalize({
         callId,
         toolName: name,
         startedAt,
         timeoutMs,
         metadata: options.metadata,
-        result: outcome,
+        result: validatedOutcome,
       });
     } catch (error) {
       if (error instanceof ToolError) {
@@ -286,6 +290,41 @@ export class ToolRunner {
       // Observability hooks must not change tool execution semantics.
     }
   }
+}
+
+function toolTimeoutOverride(
+  tool: ReturnType<ToolRegistry["get"]>,
+): number | false | undefined {
+  return tool?.definition.timeoutMs;
+}
+
+function inputTimeoutOverride(input: unknown): number | undefined {
+  if (
+    typeof input === "object" &&
+    input !== null &&
+    "timeoutMs" in input &&
+    typeof input.timeoutMs === "number"
+  ) {
+    return input.timeoutMs;
+  }
+  return undefined;
+}
+
+function validateToolOutput(
+  tool: NonNullable<ReturnType<ToolRegistry["get"]>>,
+  result: ToolResult,
+): ToolResult {
+  if (!result.ok || !tool.definition.outputSchema) {
+    return result;
+  }
+  const parsed = tool.definition.outputSchema.safeParse(result.data);
+  return parsed.success
+    ? {...result, data: parsed.data}
+    : errorToolResult(
+        `Tool "${tool.definition.name}" returned invalid output.`,
+        "TOOL_INVALID_OUTPUT",
+        {issues: parsed.error.issues},
+      );
 }
 
 /** Resolves per-call timeout policy, including explicit timeout disabling. */

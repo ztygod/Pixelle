@@ -60,6 +60,6 @@ Runtime Policy 是所有工具执行前的统一安全边界。工具参数通�
 
 ## 添加新工具
 
-新增内置工具时必须在 `ToolPolicyEngine.resolveActions()` 中把参数转换成一个或多个 `RuntimeAction`，并为动作定义明确规则。宿主显式注册的自定义工具被视为可信扩展，以保持公开 API 兼容；插件或非可信扩展接入前必须增加动作声明接口，不能依赖这一兼容分支处理外部输入。
+新增内置工具时必须在 `ToolPolicyEngine.resolveActions()` 中把参数转换成一个或多个 `RuntimeAction`，并为动作定义明确规则。只有设置 `Tool.definition.trusted: true` 的宿主自有实现会作为可信扩展执行；未分类的第三方或远程工具默认要求审批。
 
 测试至少覆盖：低风险放行、副作用审批、危险操作拒绝、参数变体、路径穿越、符号链接逃逸和审批凭证重放。

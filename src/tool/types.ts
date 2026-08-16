@@ -73,11 +73,26 @@ export type ToolStreamChunk =
 /** 用于在执行前验证模型所提供工具输入的 Zod 模式。 */
 export type ToolParameterSchema = z.ZodTypeAny;
 
+export type ToolAnnotations = {
+  readOnlyHint?: boolean;
+  destructiveHint?: boolean;
+  idempotentHint?: boolean;
+  openWorldHint?: boolean;
+};
+
 /** 向 LLM 提供者公开的公共描述和输入模式。 */
 export type ToolDefinition = {
   name: string;
   description: string;
   parameters: ToolParameterSchema;
+  /** Optional runtime schema used to validate successful structured output. */
+  outputSchema?: ToolParameterSchema;
+  /** Stable behavioral hints used by scheduling, UI, and policy layers. */
+  annotations?: ToolAnnotations;
+  /** Only host-owned tools should set this. External declarations remain untrusted. */
+  trusted?: boolean;
+  /** Default execution deadline for this tool. */
+  timeoutMs?: number | false;
 };
 
 /** 授予当前代理运行工具的运行时功能。 */

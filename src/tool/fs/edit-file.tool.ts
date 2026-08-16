@@ -29,6 +29,8 @@ export const editFileTool: Tool<
 > = {
   definition: {
     name: "edit_file",
+    trusted: true,
+    annotations: {destructiveHint: true, idempotentHint: false, openWorldHint: false},
     description:
       "Edit an existing UTF-8 file by replacing exact text inside workspaceRoot. Use this for focused code changes after read_file. By default the oldText must appear exactly once; set replaceAll only when every occurrence should change. Returns the normalized path, replacement count, and bytes written.",
     parameters: editFileParameters,

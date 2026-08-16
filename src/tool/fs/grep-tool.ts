@@ -37,6 +37,8 @@ const grepParameters = z.object({
 export const grepTool: Tool<typeof grepParameters, {matches: GrepMatch[]}> = {
   definition: {
     name: "grep",
+    trusted: true,
+    annotations: {readOnlyHint: true, idempotentHint: true, openWorldHint: false},
     description:
       "Search file contents inside workspaceRoot for literal text. Use this when you need to find where code, config, or prose appears in files. Do not use this to find files by filename or path; use glob for that. Returns matching workspace-relative file paths, line numbers, and matching line text, with results capped to avoid large context.",
     parameters: grepParameters,

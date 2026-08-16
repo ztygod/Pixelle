@@ -60,6 +60,8 @@ const webFetchParameters = z.object({
 export const webFetchTool: Tool<typeof webFetchParameters, WebFetchResultData> = {
   definition: {
     name: "web_fetch",
+    trusted: true,
+    annotations: {readOnlyHint: true, idempotentHint: true, openWorldHint: true},
     description:
       "Read text from a specific known HTTP or HTTPS URL. Use this only when the caller already has the exact URL. This tool does not search, discover pages, crawl, or recursively fetch links. Returns HTTP metadata and capped response text. Requires network permission.",
     parameters: webFetchParameters,
