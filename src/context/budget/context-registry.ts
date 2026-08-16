@@ -1,7 +1,7 @@
 import type {ContextPriorityPolicy} from "./priority-policy.js";
 import type {ContextSection} from "../types.js";
 
-/** Mutable registry for normalizing, deduping, and ordering context sections. */
+/** 用于规范化、重复数据删除和排序上下文部分的可变注册表。 */
 export class ContextRegistry {
   private sections: ContextSection[] = [];
 

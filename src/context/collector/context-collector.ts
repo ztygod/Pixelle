@@ -8,9 +8,9 @@ export type ContextCollectorOptions = {
   memory: AgentMemory;
 
   /**
-   * Static context providers.
+   * 静态上下文提供者。
    *
-   * These providers are registered when creating Agent runtime.
+   * 这些提供器在创建 Agent 运行时时注册。
    */
   contextProviders?: readonly AgentContextProvider[];
 };
@@ -20,19 +20,19 @@ export type CollectContextOptions = {
 };
 
 /**
- * Collects context sources and builds ContextDocument.
+ * 收集上下文源并构建 ContextDocument。
  *
- * Responsibilities:
- * - load memory
- * - collect workspace/user context
- * - execute context providers
- * - convert values into ContextSection
+ * 职责：
+ * - 加载内存
+ * - 收集工作区/用户上下文
+ * - 执行上下文提供者
+ * - 将值转换为 ContextSection
  *
- * Not responsible for:
- * - token budgeting
- * - compression
- * - ordering policy
- * - prompt assembling
+ * 不负责：
+ * - 令牌预算
+ * - 压缩
+ * - 订购政策
+ * - 提示词组装
  */
 export class ContextCollector {
   private readonly contextProviders: readonly AgentContextProvider[];
@@ -52,21 +52,21 @@ export class ContextCollector {
     const sections: ContextSection[] = [];
 
     /**
-     * Memory Context
+     * 内存上下文
      */
     const memories = await this.loadMemory(run);
 
     sections.push(...memories.map((value) => toContextSection(value, "memory")));
 
     /**
-     * User provided context
+     * 用户提供的上下文
      */
     sections.push(
       ...(run.input.context ?? []).map((value) => toContextSection(value, "user")),
     );
 
     /**
-     * Workspace Context
+     * 工作区上下文
      */
     sections.push({
       title: "Workspace Profile",
@@ -81,7 +81,7 @@ export class ContextCollector {
     });
 
     /**
-     * Context Providers
+     * 上下文提供者
      */
     const providers = [...this.contextProviders, ...(run.input.contextProviders ?? [])];
 
@@ -89,10 +89,10 @@ export class ContextCollector {
 
     for (const result of providerResults) {
       /**
-       * Non critical provider failure
+       * 非关键提供器故障
        *
-       * Executor already isolates errors.
-       * Collector only skips invalid results.
+       * 执行器已经隔离了错误。
+       * 收集器仅跳过无效结果。
        */
       if (!result.success) {
         console.warn(`[ContextProvider] ${result.provider.name} failed:`, result.error);
@@ -153,7 +153,7 @@ function toContextSection(
 }
 
 /**
- * Convert provider result to ContextSection.
+ * 将提供器结果转换为 ContextSection。
  */
 function toProviderSection(
   provider: AgentContextProvider,

@@ -9,7 +9,7 @@ export type ContextBudgetInput = {
   sectionTokens?: number;
 };
 
-/** Strategy used to derive runtime context budget from build input. */
+/** 用于从构建输入导出运行时上下文预算的策略。 */
 export interface ContextBudgetPolicy {
   createBudget(input: ContextBudgetInput): ContextBudget;
 }
@@ -22,7 +22,7 @@ export type DefaultContextBudgetPolicyOptions = {
 const DEFAULT_MAX_CONTEXT_TOKENS = 128_000;
 const DEFAULT_RESERVED_OUTPUT_TOKENS = 4_000;
 
-/** Default budget policy that derives an input token budget from the model limit. */
+/** 从模型限制派生输入令牌预算的默认预算策略。 */
 export class DefaultContextBudgetPolicy implements ContextBudgetPolicy {
   private readonly defaultMaxContextTokens: number;
   private readonly reservedOutputTokens: number;
@@ -46,8 +46,8 @@ export class DefaultContextBudgetPolicy implements ContextBudgetPolicy {
       Math.floor(maxContextTokens * 0.2),
     );
     const maxInputTokens = Math.max(0, maxContextTokens - reservedOutputTokens);
-    // Very small synthetic/test windows cannot support a 256-token floor. Real
-    // model windows receive the conservative 2%/256 minimum margin.
+    // 非常小的合成/测试窗口无法支持 256 个令牌的下限。真实的
+    // 模型窗口接受保守的 2%/256 最小裕量。
     const safetyMarginTokens =
       maxContextTokens >= 4_096
         ? Math.min(maxInputTokens, Math.max(256, Math.floor(maxInputTokens * 0.02)))

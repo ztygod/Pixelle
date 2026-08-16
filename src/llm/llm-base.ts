@@ -5,7 +5,7 @@ import type {
   LLMStreamInput,
 } from "./types.js";
 
-/** Base contract for all Pixelle LLM clients. */
+/** 所有 Pixelle LLM 客户端的基础契约。 */
 export abstract class BaseLLMClient {
   abstract generate(input: LLMGenerateInput): Promise<LLMResponse>;
 

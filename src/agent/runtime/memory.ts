@@ -1,21 +1,21 @@
 import type {AgentContextValue} from "../types.js";
 import type {AgentRunState} from "./run-state.js";
 
-/** Memory boundary used by ContextManager to load and persist contextual knowledge. */
+/** ContextManager 用于加载和保存上下文知识的内存边界。 */
 export type AgentMemory = {
-  /** Loads memory scoped to the current run or conversation. */
+  /** 加载当前运行或对话范围内的内存。 */
   loadRunMemory?(
     run: AgentRunState,
   ): Promise<readonly AgentContextValue[]> | readonly AgentContextValue[];
-  /** Loads durable project-level memory and preferences. */
+  /** 加载持久的项目级内存和首选项。 */
   loadProjectMemory?(
     run: AgentRunState,
   ): Promise<readonly AgentContextValue[]> | readonly AgentContextValue[];
-  /** Persists any valuable information after the run has completed. */
+  /** 运行完成后保留任何有价值的信息。 */
   saveRunMemory?(run: AgentRunState): Promise<void> | void;
 };
 
-/** Creates a memory implementation that intentionally stores and returns nothing. */
+/** 创建一个故意存储和返回任何内容的内存实现。 */
 export function createNoopMemory(): AgentMemory {
   return {
     loadRunMemory: () => [],

@@ -39,7 +39,7 @@ const globParameters = z.object({
     .describe("Maximum number of workspace-relative file paths to return."),
 });
 
-/** Tool that lists workspace-relative file paths using rg or a Node fallback walker. */
+/** 使用 rg 或 Node 后备遍历器列出工作区相对文件路径的工具。 */
 export const globTool: Tool<typeof globParameters, {paths: string[]}> = {
   definition: {
     name: "glob",

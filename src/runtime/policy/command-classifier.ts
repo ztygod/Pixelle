@@ -47,7 +47,7 @@ const DESTRUCTIVE_FS_COMMANDS = new Set([
   "shutdown",
 ]);
 
-/** Assigns a broad category and baseline risk before ordered rules decide. */
+/** 在有序规则决定之前分配广泛的类别和基线风险。 */
 export function classifyCommand(
   parsed: ParsedCommand,
   profile?: WorkspaceProfile,
@@ -101,7 +101,7 @@ export function classifyCommand(
   return {category: "unknown", risk: "medium"};
 }
 
-/** Matches package-manager scripts while honoring WorkspaceProfile when present. */
+/** 匹配包管理器脚本，同时尊重 WorkspaceProfile （如果存在）。 */
 export function isPackageScript(
   parsed: ParsedCommand,
   profile: WorkspaceProfile | undefined,
@@ -128,7 +128,7 @@ export function isPackageScript(
   return parsed.executable === packageManager;
 }
 
-/** Returns the script name from npm/pnpm/yarn command shapes. */
+/** 从 npm/pnpm/yarn 命令形状返回脚本名称。 */
 export function packageScriptName(parsed: ParsedCommand): string | undefined {
   const [first, second] = parsed.args;
   if (!first) {
@@ -142,7 +142,7 @@ export function packageScriptName(parsed: ParsedCommand): string | undefined {
   return first === "run" ? second : first;
 }
 
-/** Classifies each segment of a composed shell command for audit metadata. */
+/** 对审计元数据的组合 shell 命令的每个段进行分类。 */
 export function segmentCategories(
   segments: readonly string[],
   profile?: WorkspaceProfile,

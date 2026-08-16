@@ -18,64 +18,64 @@ import type {
   RunInternalOptions,
 } from "../types.js";
 
-/** Dependencies and user input required to create one run-scoped state object. */
+/** 创建一个运行范围的状态对象所需的依赖项和用户输入。 */
 export type AgentRunStateOptions = {
-  /** Agent instance exposed to legacy middleware and context providers. */
+  /** 向遗留中间件和上下文提供者公开的代理实例。 */
   agent: AgentRunContext["agent"];
-  /** Normalized runtime configuration used for this run. */
+  /** 用于此运行的标准化运行时配置。 */
   config: AgentRuntimeConfig;
-  /** User-facing run input. */
+  /** 面向用户的运行输入。 */
   input: AgentRunInput;
-  /** Internal stream/session overrides used by Agent.run() and Agent.stream(). */
+  /** Agent.run() 和 Agent.stream() 使用的内部流/会话覆盖。 */
   internalOptions?: RunInternalOptions;
 };
 
-/** Mutable state container shared by all runtime modules for one agent run. */
+/** 一个代理运行的所有运行时模块共享的可变状态容器。 */
 export class AgentRunState {
-  /** Stable ID for this logical run. */
+  /** 此逻辑运行稳定 ID。 */
   readonly runId: string;
-  /** Conversation/session ID; defaults to the run ID. */
+  /** 对话/会话 ID;默认为运行 ID。 */
   readonly sessionId: string;
-  /** Correlation ID copied into emitted event metadata. */
+  /** 关联 ID 复制到发出的事件元数据中。 */
   readonly traceId: string;
-  /** Original user input for the run. */
+  /** 运行的原始用户输入。 */
   readonly input: AgentRunInput;
-  /** Task lifecycle summary surfaced in the final result. */
+  /** 任务生命周期摘要出现在最终结果中。 */
   readonly task: TaskRun;
-  /** Full model transcript accumulated during the run. */
+  /** 运行期间积累的完整模型转录本。 */
   readonly messages: LLMMessage[] = [];
-  /** Normalized tool results produced by model-requested tool calls. */
+  /** 由模型请求的工具调用生成的标准化工具结果。 */
   readonly toolResults: AgentToolResult[] = [];
-  /** Checkpointed change sets created by tools. */
+  /** 由工具创建的检查点变更集。 */
   readonly changes: ChangeSet[] = [];
-  /** Verification command results from initial and repair attempts. */
+  /** 验证命令是初始尝试和修复尝试的结果。 */
   readonly verification: VerificationResult[] = [];
-  /** Compatibility context passed to middleware and context providers. */
+  /** 传递给中间件和上下文提供者的兼容性上下文。 */
   readonly context: AgentRunContext;
-  /** Internal run options, including stream event sink. */
+  /** 内部运行选项，包括流事件接收器。 */
   readonly internalOptions: RunInternalOptions;
 
-  /** Workspace metadata discovered before context construction. */
+  /** 在构建上下文前发现的工作区元数据。 */
   workspaceProfile?: WorkspaceProfile;
-  /** Latest assistant content used as final user-facing output. */
+  /** 最新的助手内容用作最终面向用户的输出。 */
   content = "";
-  /** Accumulated model usage across all model calls. */
+  /** 所有模型调用的累积模型使用情况。 */
   usage?: LLMUsage;
-  /** Reason the agent loop stopped. */
+  /** 代理循环停止的原因。 */
   stopReason: AgentStopReason = "completed";
-  /** Current model/tool loop iteration. */
+  /** 当前模型/工具循环迭代。 */
   iteration = 0;
-  /** Latest checkpoint path returned by the change runtime. */
+  /** 更改运行时返回的最新检查点路径。 */
   checkpointPath?: string;
-  /** Error captured when the run fails unexpectedly. */
+  /** 运行意外失败时捕获的错误。 */
   error?: unknown;
-  /** Best-effort cleanup results that must not replace the primary run outcome. */
+  /** 尽最大努力的清理结果不得取代主要运行结果。 */
   readonly finalization: AgentFinalization = {
     rollback: {status: "not_required", restoredFiles: [], conflicts: []},
     issues: [],
   };
 
-  /** Creates a fresh run state and its legacy-compatible AgentRunContext. */
+  /** 创建新的运行状态及其旧版兼容的 AgentRunContext。 */
   constructor(options: AgentRunStateOptions) {
     this.internalOptions = options.internalOptions ?? {};
     this.runId = this.internalOptions.runId ?? randomUUID();
@@ -95,31 +95,31 @@ export class AgentRunState {
     };
   }
 
-  /** Returns whether the model/tool loop may execute another iteration. */
+  /** 返回模型/工具循环是否可以执行另一次迭代。 */
   canContinue(maxIterations: number): boolean {
     return !this.input.signal?.aborted && this.iteration < maxIterations;
   }
 
-  /** Advances the run iteration and mirrors it onto the middleware context. */
+  /** 推进运行迭代并将其镜像到中间件上下文中。 */
   nextIteration(): number {
     this.iteration += 1;
     this.context.iteration = this.iteration;
     return this.iteration;
   }
 
-  /** Marks the run completed and records the final assistant content if supplied. */
+  /** 标记运行已完成并记录最终的助手内容（如果提供）。 */
   complete(content?: string): void {
     this.content = content || this.content;
     this.stopReason = "completed";
   }
 
-  /** Marks the run failed, preserving aborts as a distinct stop reason. */
+  /** 标记运行失败，将中止保留为明显的停止原因。 */
   fail(error?: unknown): void {
     this.error = error;
     this.stopReason = this.input.signal?.aborted ? "aborted" : "error";
   }
 
-  /** Records a non-primary failure encountered while finalizing the run. */
+  /** 记录完成运行时遇到的非主要故障。 */
   recordFinalizationIssue(
     stage: AgentFinalization["issues"][number]["stage"],
     error: unknown,
@@ -131,7 +131,7 @@ export class AgentRunState {
     });
   }
 
-  /** Converts the mutable run state into the public Agent.run() result shape. */
+  /** 将可变运行状态转换为公共 Agent.run() 结果形状。 */
   toResult(): AgentRunResult {
     return {
       runId: this.runId,
@@ -154,7 +154,7 @@ export class AgentRunState {
   }
 }
 
-/** Creates the lightweight task record associated with a run. */
+/** 创建与运行关联的轻量级任务记录。 */
 function createTaskRun(runId: string): TaskRun {
   const now = Date.now();
 

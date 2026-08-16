@@ -6,23 +6,23 @@ import type {AgentModelResponse, AgentToolCall, RunInternalOptions} from "../typ
 import type {BuildContextDiagnostics} from "../../context/index.js";
 import type {AgentRunState} from "./run-state.js";
 
-/** Constructor options for the event-backed default observer. */
+/** 事件支持的默认观察者的构造函数选项。 */
 export type AgentObserverOptions = {
-  /** Event bus that receives public runtime, conversation, tool, and change events. */
+  /** 接收公共运行时、对话、工具和更改事件的事件总线。 */
   eventBus: EventBus<PixelleEvent>;
 };
 
-/** Emits public agent lifecycle events while hiding module implementation details. */
+/** 发出公共代理生命周期事件，同时隐藏模块实现细节。 */
 export class AgentObserver {
-  /** Creates an observer that publishes to the supplied event bus. */
+  /** 创建一个发布到提供的事件总线的观察者。 */
   constructor(private readonly options: AgentObserverOptions) {}
 
-  /** Event bus used by this observer; exposed for compatibility and tests. */
+  /** 该观察者使用的事件总线；暴露兼容性和测试。 */
   get eventBus(): EventBus<PixelleEvent> {
     return this.options.eventBus;
   }
 
-  /** Emits the standard session, status, user-message, and task-start events. */
+  /** 发出标准会话、状态、用户消息和任务启动事件。 */
   runStarted(run: AgentRunState): void {
     const metadata = this.metadata(run);
     this.emit(run, {type: "runtime.session_started", sessionId: run.sessionId, metadata});
@@ -40,7 +40,7 @@ export class AgentObserver {
     });
   }
 
-  /** Emits the assistant stage for the current model/tool loop iteration. */
+  /** 发出当前模型/工具循环迭代的辅助阶段。 */
   assistantStage(run: AgentRunState): void {
     this.emit(run, {
       type: "conversation.assistant_stage",
@@ -50,7 +50,7 @@ export class AgentObserver {
     });
   }
 
-  /** Emits a streamed assistant content delta from the model runtime. */
+  /** 从模型运行时发出流式传输的助手内容增量。 */
   assistantDelta(run: AgentRunState, delta: string): void {
     this.emit(run, {
       type: "conversation.assistant_delta",
@@ -61,7 +61,7 @@ export class AgentObserver {
     });
   }
 
-  /** Emits the runtime context-built event with an estimated token count. */
+  /** 发出带有估计令牌计数的运行时上下文构建事件。 */
   contextBuilt(run: AgentRunState, tokenEstimate: number): void {
     this.emit(run, {
       type: "runtime.context_built",
@@ -89,7 +89,7 @@ export class AgentObserver {
     });
   }
 
-  /** Emits the public tool-started event for a model-requested tool call. */
+  /** 为模型请求的工具调用发出公共工具启动事件。 */
   toolStarted(run: AgentRunState, call: AgentToolCall): void {
     this.emit(run, {
       type: "tool.call_started",
@@ -101,7 +101,7 @@ export class AgentObserver {
     });
   }
 
-  /** Emits incremental output produced while a tool is running. */
+  /** 发出工具运行时产生的增量输出。 */
   toolStreamed(run: AgentRunState, call: AgentToolCall, stream: ToolStreamChunk): void {
     this.emit(run, {
       type: "tool.call_stream",
@@ -112,7 +112,7 @@ export class AgentObserver {
     });
   }
 
-  /** Emits a public completed or failed tool event after middleware finalizes the result. */
+  /** 中间件最终确定结果后，发出公共已完成或失败的工具事件。 */
   toolCompleted(run: AgentRunState, call: AgentToolCall, result: ToolResult): void {
     if (result.ok) {
       this.emit(run, {
@@ -141,7 +141,7 @@ export class AgentObserver {
     });
   }
 
-  /** Emits change-set created and applied events for a checkpointed set of edits. */
+  /** 为设置检查点的编辑集发出更改集创建和应用的事件。 */
   changeSetApplied(
     run: AgentRunState,
     changeSet: ChangeSet,
@@ -160,7 +160,7 @@ export class AgentObserver {
     });
   }
 
-  /** Emits the rollback-started event for one change set. */
+  /** 为一个更改集发出回滚开始事件。 */
   changeSetRollbackStarted(run: AgentRunState, changeSet: ChangeSet): void {
     this.emit(run, {
       type: "change_set.rollback_started",
@@ -169,7 +169,7 @@ export class AgentObserver {
     });
   }
 
-  /** Emits the rollback-completed event for one change set. */
+  /** 发出一个更改集的回滚完成事件。 */
   changeSetRollbackCompleted(run: AgentRunState, changeSet: ChangeSet): void {
     this.emit(run, {
       type: "change_set.rollback_completed",
@@ -178,7 +178,7 @@ export class AgentObserver {
     });
   }
 
-  /** Emits verification-started with the selected command list. */
+  /** 发出从所选命令列表开始的验证。 */
   verificationStarted(run: AgentRunState, commands: readonly string[]): void {
     this.emit(run, {
       type: "verification.started",
@@ -187,7 +187,7 @@ export class AgentObserver {
     });
   }
 
-  /** Emits verification-completed for one verification batch. */
+  /** 发出一批验证已完成的验证。 */
   verificationCompleted(
     run: AgentRunState,
     results: readonly VerificationResult[],
@@ -200,7 +200,7 @@ export class AgentObserver {
     });
   }
 
-  /** Emits normal run completion and final session status events. */
+  /** 发出正常运行完成和最终会话状态事件。 */
   runCompleted(run: AgentRunState): void {
     const metadata = this.metadata(run);
     this.emit(run, {
@@ -217,7 +217,7 @@ export class AgentObserver {
     this.emit(run, {type: "runtime.session_stopped", sessionId: run.sessionId, metadata});
   }
 
-  /** Emits failure status and session shutdown events for unexpected run errors. */
+  /** 针对意外运行错误发出故障状态和会话关闭事件。 */
   runFailed(run: AgentRunState, error: unknown): void {
     const metadata = this.metadata(run);
     this.emit(run, {
@@ -235,7 +235,7 @@ export class AgentObserver {
     this.emit(run, {type: "runtime.session_stopped", sessionId: run.sessionId, metadata});
   }
 
-  /** Emits exactly one terminal event sequence based on the final stop reason. */
+  /** 根据最终停止原因准确发出一个终止事件序列。 */
   runTerminated(run: AgentRunState): void {
     if (run.stopReason === "error") {
       this.runFailed(run, run.error);
@@ -245,10 +245,10 @@ export class AgentObserver {
     this.runCompleted(run);
   }
 
-  /** Hook for future model-completed observer behavior. */
+  /** 为未来的模型完成事件预留观察器行为钩子。 */
   modelCompleted(_run: AgentRunState, _response: AgentModelResponse): void {}
 
-  /** Builds shared event metadata for all events emitted during a run. */
+  /** 为运行期间发出的所有事件构建共享事件元数据。 */
   metadata(run: AgentRunState): Record<string, unknown> {
     return createEventMetadata(run.input, run.sessionId, run.traceId);
   }
@@ -266,7 +266,7 @@ export class AgentObserver {
   }
 }
 
-/** Creates the default event-backed observer. */
+/** 创建默认的事件支持观察者。 */
 export function createAgentObserver(options: AgentObserverOptions): AgentObserver {
   return new AgentObserver(options);
 }

@@ -1,4 +1,4 @@
-/** Stable error codes used by tools and ToolRunner to classify failures. */
+/** 工具和 ToolRunner 使用稳定的错误代码来对故障进行分类。 */
 export type ToolErrorCode =
   | "TOOL_NOT_FOUND"
   | "TOOL_ALREADY_REGISTERED"
@@ -11,7 +11,7 @@ export type ToolErrorCode =
   | "TOOL_TIMEOUT"
   | "TOOL_ABORTED";
 
-/** Constructor options for ToolError with optional tool and detail context. */
+/** ToolError 的构造函数选项，具有可选工具和详细上下文。 */
 export type ToolErrorOptions = {
   code: ToolErrorCode;
   message: string;
@@ -20,13 +20,13 @@ export type ToolErrorOptions = {
   cause?: unknown;
 };
 
-/** Structured error thrown by tools when ToolRunner should preserve failure details. */
+/** 当 ToolRunner 应保留故障详细信息时，工具抛出结构化错误。 */
 export class ToolError extends Error {
   readonly code: ToolErrorCode;
   readonly toolName?: string;
   readonly details?: unknown;
 
-  /** Creates a tool error with a stable code and optional cause. */
+  /** 创建具有稳定代码和可选原因的工具错误。 */
   constructor(options: ToolErrorOptions) {
     super(options.message, {cause: options.cause});
     this.name = "ToolError";
@@ -36,7 +36,7 @@ export class ToolError extends Error {
   }
 }
 
-/** Converts unknown thrown values into a ToolError while preserving existing ToolErrors. */
+/** 将未知的抛出值转换为 ToolError，同时保留现有的 ToolErrors。 */
 export function toToolError(
   error: unknown,
   fallback: Omit<ToolErrorOptions, "cause">,

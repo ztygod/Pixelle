@@ -11,28 +11,28 @@ import type {AgentRunState} from "./run-state.js";
 import type {RuntimePolicy} from "./policy.js";
 import type {WorkspaceService} from "./workspace-service.js";
 
-/** Dependencies required to track, checkpoint, and roll back file changes. */
+/** 跟踪、检查点和回滚文件更改所需的依赖项。 */
 export type ChangeRuntimeOptions = {
-  /** Normalized agent config used for checkpoint storage defaults. */
+  /** 用于检查点存储默认值的规范化代理配置。 */
   config: AgentRuntimeConfig;
-  /** Workspace service that supplies the workspace root. */
+  /** 提供工作区根目录的工作区服务。 */
   workspace: WorkspaceService;
-  /** Runtime policy dependency reserved for change safety decisions. */
+  /** 为更改安全决策保留的运行时策略依赖性。 */
   policy: RuntimePolicy;
-  /** Observer used to emit change-set lifecycle events. */
+  /** 观察者用于发出变更集生命周期事件。 */
   observer: AgentObserver;
-  /** Optional checkpoint store override. */
+  /** 可选的检查点存储覆盖。 */
   checkpointStore?: CheckpointStore;
 };
 
-/** Owns run-scoped change tracking, checkpoints, and rollback behavior. */
+/** 拥有运行范围的更改跟踪、检查点和回滚行为。 */
 export class ChangeRuntime {
   private readonly trackers = new WeakMap<AgentRunState, ChangeTracker>();
 
-  /** Creates a change runtime that lazily creates one ChangeTracker per run. */
+  /** 创建一个更改运行时，每次运行都会延迟创建一个 ChangeTracker。 */
   constructor(private readonly options: ChangeRuntimeOptions) {}
 
-  /** Creates the run-scoped file writer and exposes it to tools through run context. */
+  /** 创建运行范围的文件编写器并通过运行上下文将其公开给工具。 */
   prepare(run: AgentRunState): ToolFileWriter {
     const tracker = new ChangeTracker({
       runId: run.runId,
@@ -49,7 +49,7 @@ export class ChangeRuntime {
     return tracker;
   }
 
-  /** Persists the current dirty change set, updates run state, and emits events. */
+  /** 保留当前的脏更改集、更新运行状态并发出事件。 */
   async checkpoint(run: AgentRunState): Promise<void> {
     const tracker = this.requireTracker(run);
     const checkpoint = await tracker.checkpoint();
@@ -62,7 +62,7 @@ export class ChangeRuntime {
     this.options.observer.changeSetApplied(run, checkpoint.changeSet, checkpoint.path);
   }
 
-  /** Rolls back checkpointed changes in reverse order for a failed run. */
+  /** 对于失败的运行，以相反的顺序回滚检查点更改。 */
   async rollback(run: AgentRunState): Promise<RollbackResult> {
     const tracker = this.trackers.get(run);
     const changeSet = tracker?.createCurrentChangeSet();
@@ -86,7 +86,7 @@ export class ChangeRuntime {
   }
 }
 
-/** Creates the default change runtime. */
+/** 创建默认更改运行时。 */
 export function createChangeRuntime(options: ChangeRuntimeOptions): ChangeRuntime {
   return new ChangeRuntime(options);
 }

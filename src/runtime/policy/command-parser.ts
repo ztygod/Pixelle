@@ -3,8 +3,8 @@ import type {ParsedCommand} from "./types.js";
 const CONTROL_OPERATORS = ["&&", "||", ";"];
 
 /**
- * Extracts enough shell structure for safety decisions without attempting to
- * emulate a real shell parser.
+ * 提取足以进行安全决策的 shell 结构，无需尝试
+ * 模拟完整的 shell 解析器。
  */
 export function parseCommand(command: string): ParsedCommand {
   const normalized = command.trim();

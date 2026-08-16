@@ -8,7 +8,7 @@ export type ContextWindowBreakdown = {
   sectionTokens: number;
 };
 
-/** Raised before provider invocation when a legal request cannot fit the model window. */
+/** 合法请求无法容纳于模型上下文窗口时，在调用提供器前抛出。 */
 export class ContextWindowExceededError extends Error {
   readonly code = "CONTEXT_WINDOW_EXCEEDED";
 

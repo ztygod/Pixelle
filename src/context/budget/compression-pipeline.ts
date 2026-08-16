@@ -26,7 +26,7 @@ export type ContextCompressionPipelineResult = {
   triggered: boolean;
 };
 
-/** Executes the compression decision produced by ContextBudgeter. */
+/** 执行 ContextBudgeter 生成的压缩决策。 */
 export class ContextCompressionPipeline {
   private readonly compressor: ContextCompressor;
   private readonly resultFactory: ContextCompressionResultFactory;
@@ -38,7 +38,7 @@ export class ContextCompressionPipeline {
     this.tokenEstimator = options.tokenEstimator ?? createDefaultTokenEstimator();
   }
 
-  /** Executes a compression decision made by ContextBudgeter. */
+  /** 执行 ContextBudgeter 做出的压缩决策。 */
   process(budgeted: BudgetedContext): ContextCompressionPipelineResult {
     const results = budgeted.compressionRequired
       ? budgeted.sections.map((section) =>

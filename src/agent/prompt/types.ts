@@ -1,6 +1,6 @@
 export type SystemPromptSource = "core" | "mode" | "config" | "run" | "response";
 
-/** One stable, inspectable component of the system prompt. */
+/** 系统提示的一个稳定、可检查的组件。 */
 export type SystemPromptSection = {
   id: string;
   title: string;
@@ -9,7 +9,7 @@ export type SystemPromptSection = {
   locked: boolean;
 };
 
-/** Versioned system prompt resolved once for an agent run. */
+/** 版本化系统提示在代理运行时已解决一次。 */
 export type ResolvedSystemPrompt = {
   version: "pixelle-coding-agent/v1";
   sections: readonly SystemPromptSection[];

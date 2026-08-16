@@ -38,57 +38,57 @@ import type {
 } from "./types.js";
 
 /**
- * Thin orchestrator for the modular coding-agent runtime.
+ * 用于模块化编码代理运行时的瘦编排器。
  *
- * The Agent coordinates model calls, tool execution, context management,
- * workspace preparation, change tracking, verification, events, and middleware.
- * Concrete runtime behavior is delegated to dedicated runtime modules.
+ * 代理协调模型调用、工具执行、上下文管理、
+ * 工作区准备、变更跟踪、验证、事件和中间件。
+ * 具体的运行时行为被委托给专用的运行时模块。
  */
 export class Agent {
-  // Normalized runtime configuration for this agent instance.
+  // 此代理实例的规范化运行时配置。
   readonly config: AgentRuntimeConfig;
 
-  // Shared event bus used to publish Pixelle runtime events.
+  // 共享事件总线用于发布 Pixelle 运行时事件。
   readonly eventBus: EventBus<PixelleEvent>;
 
-  // Handles model requests, streaming, retries, and response normalization.
+  // 处理模型请求、流式传输、重试和响应规范化。
   private readonly model: ModelRuntime;
 
-  // Manages tool schemas, tool execution, permissions, and tool results.
+  // 管理工具模式、工具执行、权限和工具结果。
   private readonly tools: ToolRuntime;
 
-  // Builds and updates the model-visible context for each run.
+  // 为每次运行构建和更新模型可见上下文。
   private readonly context: ContextManager;
 
-  // Prepares and inspects the current workspace.
+  // 准备并检查当前工作区。
   private readonly workspace: WorkspaceService;
 
-  // Loads and stores agent, project, or user memory.
+  // 加载和存储代理、项目或用户内存。
   private readonly memory: AgentMemory;
 
-  // Centralizes runtime permissions, command policy, and safety decisions.
+  // 集中运行时权限、命令策略和安全决策。
   private readonly policy: RuntimePolicy;
 
-  // Tracks file changes, checkpoints, diffs, and rollback behavior.
+  // 跟踪文件更改、检查点、差异和回滚行为。
   private readonly changes: ChangeRuntime;
 
-  // Runs verification and repair flows after agent execution.
+  // 在代理执行后运行验证和修复流程。
   private readonly verification: VerificationPipeline;
 
-  // Publishes lifecycle events for UI, streaming, and observers.
+  // 发布 UI、流式传输和观察者的生命周期事件。
   private readonly observer: AgentObserver;
 
-  // Mutable list of middleware registered on this agent instance.
+  // 在此代理实例上注册的中间件的可变列表。
   private readonly middleware: AgentMiddleware[];
 
-  // Executes middleware hooks around runs, model calls, and tool calls.
+  // 围绕运行、模型调用和工具调用执行中间件钩子。
   private readonly middlewarePipeline: AgentMiddlewarePipeline;
 
   /**
-   * Creates an agent runtime from explicit dependencies and runtime configuration.
+   * 根据显式依赖项和运行时配置创建代理运行时。
    *
-   * Missing dependencies are initialized with the default modular runtime
-   * implementations, while injected dependencies can override any subsystem.
+   * 缺少的依赖项是使用默认的模块化运行时初始化的
+   * 实现，而注入的依赖项可以覆盖任何子系统。
    */
   constructor(options: AgentOptions) {
     this.config = normalizeConfig(options.config);
@@ -169,7 +169,7 @@ export class Agent {
   }
 
   /**
-   * Registers middleware and returns a disposer that removes it.
+   * 注册中间件并返回一个删除它的处理程序。
    */
   use(middleware: AgentMiddleware): () => void {
     this.middleware.push(middleware);
@@ -183,14 +183,14 @@ export class Agent {
   }
 
   /**
-   * Runs the agent to completion and returns the final result.
+   * 运行代理完成并返回最终结果。
    */
   run(input: AgentRunInput): Promise<AgentRunResult> {
     return this.runInternal(input, {});
   }
 
   /**
-   * Runs the agent and yields lifecycle events as they are produced.
+   * 运行代理并生成生命周期事件。
    */
   async *stream(input: AgentRunInput): AsyncIterable<PixelleEvent> {
     const queue: StreamQueueItem[] = [];
@@ -235,11 +235,11 @@ export class Agent {
   }
 
   /**
-   * Executes the full agent workflow for a single run.
+   * 单次运行执行完整的代理工作流程。
    *
-   * The workflow prepares runtime state, builds model context, executes
-   * model/tool iterations, verifies the result, optionally rolls back changes,
-   * and returns the final run result.
+   * 工作流程准备运行时状态、构建模型上下文、执行
+   * 模型/工具迭代，验证结果，可选择回滚更改，
+   * 并返回最终的运行结果。
    */
   private async runInternal(
     input: AgentRunInput,
@@ -265,7 +265,7 @@ export class Agent {
     return this.finalizeRun(run);
   }
 
-  /** Executes user work without owning terminal cleanup or result publication. */
+  /** 执行用户工作，无需进行终端清理或结果发布。 */
   private async executeRun(run: AgentRunState, maxIterations: number): Promise<void> {
     this.observer.runStarted(run);
     await this.middlewarePipeline.beforeAgentRun(run.context);
@@ -316,7 +316,7 @@ export class Agent {
     }
   }
 
-  /** Runs every terminal action once, while preserving the primary run outcome. */
+  /** 运行每个终端操作一次，同时保留主要运行结果。 */
   private async finalizeRun(run: AgentRunState): Promise<AgentRunResult> {
     let result: AgentRunResult | undefined;
 
@@ -380,12 +380,12 @@ export class Agent {
 }
 
 /**
- * Alias kept for consumers that prefer the explicit CodingAgent name.
+ * 为喜欢明确的 CodingAgent 名称的消费者保留别名。
  */
 export const CodingAgent = Agent;
 
 /**
- * Creates an agent runtime from either full agent options or a loaded config.
+ * 从完整代理选项或加载的配置创建代理运行时。
  */
 export function createAgentRuntime(options: AgentOptions): Agent;
 export function createAgentRuntime(config: AgentConfig): Agent;
@@ -398,7 +398,7 @@ export function createAgentRuntime(input: AgentOptions | AgentConfig): Agent {
 }
 
 /**
- * Creates the product runtime by loading Pixelle config from pixelle.toml.
+ * 通过从 pixelle.toml 加载 Pixelle 配置来创建产品运行时。
  */
 export async function createAgentRuntimeFromConfig(
   options: CreateAgentRuntimeFromConfigOptions = {},

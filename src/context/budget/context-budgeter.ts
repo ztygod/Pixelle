@@ -17,7 +17,7 @@ export type ContextBudgeterOptions = {
   tokenEstimator?: TokenEstimator;
 };
 
-/** Normalizes context and decides its budget before compression executes. */
+/** 在执行压缩之前规范化上下文并决定其预算。 */
 export class ContextBudgeter {
   private readonly priorityPolicy: ContextPriorityPolicy;
   private readonly budgetPolicy: ContextBudgetPolicy;

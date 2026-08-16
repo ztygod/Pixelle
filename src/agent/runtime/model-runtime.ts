@@ -16,30 +16,30 @@ import type {AgentMiddlewarePipeline} from "../middleware.js";
 import type {AgentObserver} from "./observer.js";
 import type {AgentRunState} from "./run-state.js";
 
-/** Dependencies used to invoke the configured language model. */
+/** 用于调用配置的语言模型的依赖项。 */
 export type ModelRuntimeOptions = {
-  /** Normalized config for model settings and retry/timeout options. */
+  /** 模型设置和重试/超时选项的标准化配置。 */
   config: AgentRuntimeConfig;
-  /** Optional model client override. */
+  /** 可选模型客户端覆盖。 */
   llm?: BaseLLMClient;
-  /** Middleware pipeline for model request/response hooks. */
+  /** 用于模型请求/响应钩子的中间件管道。 */
   middleware: AgentMiddlewarePipeline;
-  /** Observer used for streaming deltas and model lifecycle hooks. */
+  /** 用于流式增量和模型生命周期钩子的观察器。 */
   observer: AgentObserver;
 };
 
-/** Encapsulates model requests, streaming fallback, usage accounting, and middleware. */
+/** 封装模型请求、流回退、使用情况统计和中间件。 */
 export class ModelRuntime {
   private readonly llm: BaseLLMClient;
 
-  /** Creates a model runtime from an explicit client or normalized LLM config. */
+  /** 从显式客户端或标准化 LLM 配置创建模型运行时。 */
   constructor(private readonly options: ModelRuntimeOptions) {
     this.llm =
       options.llm ??
       (options.config.llm ? new LLMClient(options.config.llm) : missingLLMClient());
   }
 
-  /** Generates one assistant response for the current run and updates run usage/content. */
+  /** 为当前运行生成一份助理响应并更新运行使用情况/内容。 */
   async generate(
     input: Omit<LLMGenerateInput, "timeoutMs" | "maxRetries">,
     run: AgentRunState,
@@ -135,7 +135,7 @@ export class ModelRuntime {
   }
 }
 
-/** Creates the default model runtime. */
+/** 创建默认模型运行时。 */
 export function createModelRuntime(options: ModelRuntimeOptions): ModelRuntime {
   return new ModelRuntime(options);
 }

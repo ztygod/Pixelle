@@ -13,17 +13,17 @@ export type ProviderExecutionResult = {
 };
 
 /**
- * Executes context providers with isolation.
+ * 隔离地执行上下文提供者。
  *
- * Responsibilities:
- * - Execute providers concurrently.
- * - Handle provider failures independently.
- * - Apply timeout policies.
- * - Collect execution metrics.
+ * 职责：
+ * - 同时执行提供者。
+ * - 独立处理提供器故障。
+ * - 应用超时策略。
+ * - 收集执行指标。
  *
- * Not responsible for:
- * - Converting provider results into ContextSection.
- * - Deciding whether a provider failure is critical.
+ * 不负责：
+ * - 将提供器结果转换为 ContextSection。
+ * - 确定提供器失败是否致命。
  */
 export class ContextProviderExecutor {
   async execute(
@@ -71,8 +71,8 @@ export class ContextProviderExecutor {
     providerName?: string,
   ): Promise<T> {
     /**
-     * If the provider does not define a timeout,
-     * wait for the provider execution directly.
+     * 如果提供器没有定义超时，
+     * 直接等待 provider 执行。
      */
     if (!timeoutMs) {
       return promise;
@@ -89,8 +89,8 @@ export class ContextProviderExecutor {
         }, timeoutMs);
 
         /**
-         * In Node.js environments:
-         * prevent the timer from keeping the process alive.
+         * 在 Node.js 环境中：
+         * 防止计时器使进程保持活动状态。
          */
         timer.unref?.();
       }),

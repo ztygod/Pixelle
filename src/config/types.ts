@@ -1,4 +1,4 @@
-/** Complete Pixelle agent configuration exposed by the config loader. */
+/** 配置加载器公开的完整 Pixelle 代理配置。 */
 export type AgentConfig = {
   llm: LLMClientConfig;
   runtime: RuntimeConfig;
@@ -7,7 +7,7 @@ export type AgentConfig = {
   trace: TraceConfig;
 };
 
-/** Runtime-ready LLM configuration loaded from pixelle.toml. */
+/** 从 pixelle.toml 加载运行时就绪的 LLM 配置。 */
 export type LLMClientConfig = {
   provider: LLMProvider;
   model: string;
@@ -19,7 +19,7 @@ export type LLMClientConfig = {
   baseUrl?: string;
 };
 
-/** Agent loop options consumed by runtime code. */
+/** 运行时代码使用的代理循环选项。 */
 export type RuntimeConfig = {
   maxIterations: number;
   maxRepairAttempts: number;
@@ -46,7 +46,7 @@ export type TraceConfig = {
   directory: string;
 };
 
-/** Partial config shape accepted from pixelle.toml before validation. */
+/** 验证之前从 pixelle.toml 接受部分配置形状。 */
 export type AgentConfigInput = {
   llm?: Partial<LLMClientConfig>;
   runtime?: Partial<RuntimeConfig>;
@@ -55,13 +55,13 @@ export type AgentConfigInput = {
   trace?: Partial<TraceConfig>;
 };
 
-/** Options for locating pixelle.toml*/
+/** 用于定位 pixelle.toml 的选项*/
 export type LoadAgentConfigOptions = {
   cwd?: string;
   configFile?: string;
 };
 
-/** LLM provider. */
+/** LLM 提供器。 */
 export type LLMProvider = "openai-compatible" | "anthropic";
 
 export type LoadPixelleConfigOptions = LoadAgentConfigOptions;

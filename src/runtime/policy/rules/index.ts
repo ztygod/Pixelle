@@ -22,11 +22,12 @@ const INTERPRETERS = new Set([
   "perl",
 ]);
 
-/** Rules are ordered from most dangerous/specific to default-deny fallback. */
+/** 规则按从最危险/最具体到默认拒绝后备的顺序排列。 */
 export function createDefaultRules(): CommandPolicyRule[] {
   return [
     emptyCommandRule,
     dangerousCommandRule,
+    destructiveFilesystemRule,
     unsafeShellCompositionRule,
     verificationRule,
     gitReadRule,
@@ -49,6 +50,21 @@ const emptyCommandRule: CommandPolicyRule = {
       category: "unknown",
       ruleId: "empty-command",
       reason: "Command is empty.",
+    }),
+};
+
+const destructiveFilesystemRule: CommandPolicyRule = {
+  id: "destructive-filesystem",
+  description: "Require confirmation for non-recursive filesystem deletion.",
+  match: (context) => context.classification.category === "destructive_fs",
+  decide: (context) =>
+    decision({
+      effect: "ask",
+      risk: "high",
+      category: "destructive_fs",
+      ruleId: "destructive-filesystem",
+      reason: "删除文件会修改工作区，需要用户确认。",
+      approvalMessage: `是否允许执行文件删除命令？\n\n${context.command}`,
     }),
 };
 

@@ -15,32 +15,32 @@ import type {RuntimePolicy} from "./policy.js";
 import type {ChangeRuntime} from "./change-runtime.js";
 import type {WorkspaceService} from "./workspace-service.js";
 
-/** Dependencies used to expose and execute runtime tools. */
+/** 用于公开和执行运行时工具的依赖项。 */
 export type ToolRuntimeOptions = {
-  /** Normalized agent config reserved for tool runtime options. */
+  /** 为工具运行时选项保留的规范化代理配置。 */
   config: AgentRuntimeConfig;
-  /** Workspace service that supplies tool workspace root. */
+  /** 为工具提供工作区根目录的工作区服务。 */
   workspace: WorkspaceService;
-  /** Runtime policy used to resolve tool permissions and command checks. */
+  /** 用于解决工具权限和命令检查的运行时策略。 */
   policy: RuntimePolicy;
-  /** Change runtime that supplies the run-scoped file writer. */
+  /** 更改提供运行范围文件编写器的运行时。 */
   changes: ChangeRuntime;
-  /** Observer used to emit tool lifecycle events. */
+  /** 观察者用于发出工具生命周期事件。 */
   observer: AgentObserver;
-  /** Middleware pipeline for before/after tool hooks. */
+  /** 用于工具前置/后置钩子的中间件管道。 */
   middleware: AgentMiddlewarePipeline;
-  /** Optional tool registry override. */
+  /** 可选工具注册表覆盖。 */
   toolRegistry?: ToolRegistry;
-  /** Optional runner override for custom execution behavior. */
+  /** 自定义执行行为的可选运行程序覆盖。 */
   toolRunner?: ToolRunner;
 };
 
-/** Owns tool schemas, execution context construction, and tool lifecycle events. */
+/** 管理工具模式、执行上下文构造和工具生命周期事件。 */
 export class ToolRuntime {
   private readonly registry: ToolRegistry;
   private readonly runner: ToolRunner;
 
-  /** Creates a tool runtime using the default registry and ToolRunner when omitted. */
+  /** 使用默认注册表和 ToolRunner（如果省略）创建工具运行时。 */
   constructor(private readonly options: ToolRuntimeOptions) {
     this.registry = options.toolRegistry ?? createDefaultToolRegistry();
     this.runner =
@@ -50,7 +50,7 @@ export class ToolRuntime {
       });
   }
 
-  /** Returns provider-neutral tool schemas to include in model requests. */
+  /** 返回用于模型请求且与提供器无关的工具模式。 */
   schemas(): LLMTool[] {
     return this.registry.listDefinitions().map((definition) => ({
       name: definition.name,
@@ -59,7 +59,7 @@ export class ToolRuntime {
     }));
   }
 
-  /** Executes model-requested tool calls sequentially and records results on run state. */
+  /** 按顺序执行模型请求的工具调用并记录运行状态的结果。 */
   async execute(
     run: AgentRunState,
     toolCalls: readonly AgentToolCall[],
@@ -80,6 +80,7 @@ export class ToolRuntime {
           fileWriter: run.context.fileWriter,
           workspaceProfile: run.workspaceProfile,
           commandPolicy: this.options.policy.commandPolicy,
+          toolPolicy: this.options.policy.toolPolicy,
         }),
         {
           callId: toolCall.id,
@@ -123,20 +124,20 @@ export class ToolRuntime {
   }
 }
 
-/** Active run lookup used to route ToolRunner stream events back to their run. */
+/** 活动运行查找用于将 ToolRunner 流事件路由回其运行。 */
 const activeRunsByTraceId = new Map<string, AgentRunState>();
 
-/** Registers a run so ToolRunner stream callbacks can find observer metadata. */
+/** 注册一个运行，以便 ToolRunner 流回调可以找到观察者元数据。 */
 export function registerToolRuntimeRun(run: AgentRunState): void {
   activeRunsByTraceId.set(run.traceId, run);
 }
 
-/** Removes a run from the ToolRunner stream-event lookup table. */
+/** 从 ToolRunner 流事件查找表中删除运行。 */
 export function unregisterToolRuntimeRun(run: AgentRunState): void {
   activeRunsByTraceId.delete(run.traceId);
 }
 
-/** Creates the default tool runtime. */
+/** 创建默认工具运行时。 */
 export function createToolRuntime(options: ToolRuntimeOptions): ToolRuntime {
   return new ToolRuntime(options);
 }

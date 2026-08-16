@@ -30,7 +30,7 @@ type StreamingToolCall = {
   arguments: string;
 };
 
-/** Adapts Anthropic Messages APIs to Pixelle's LLM interface. */
+/** 将 Anthropic Messages API 适配到 Pixelle 的 LLM 接口。 */
 export class AnthropicLLMClient extends BaseLLMClient {
   private readonly client: Anthropic;
   private readonly config: LLMClientConfig;

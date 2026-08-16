@@ -16,7 +16,7 @@ type RequestOptions = {
 
 type Operation<T> = (signal: AbortSignal) => Promise<T>;
 
-/** Runs one LLM request with timeout, retry, and normalized error handling. */
+/** 运行一个 LLM 请求，并进行超时、重试和标准化错误处理。 */
 export async function requestWithRetry<T>(
   operation: Operation<T>,
   options: RequestOptions,
@@ -37,14 +37,14 @@ export async function requestWithRetry<T>(
         throw llmError;
       }
 
-      // Exponential backoff with jitter avoids retrying every provider failure at once.
+      // 带抖动的指数退避避免了立即重试每个提供者的失败。
       await delay(backoffMs(attempt));
       attempt += 1;
     }
   }
 }
 
-/** Converts provider or SDK errors into Pixelle LLM error classes. */
+/** 将提供器或 SDK 错误转换为 Pixelle LLM 错误类。 */
 export function classifyLLMError(
   error: unknown,
   config: Pick<LLMClientConfig, "provider" | "model">,
@@ -101,7 +101,7 @@ async function requestWithTimeout<T>(
   let timeout: ReturnType<typeof setTimeout> | undefined;
 
   const timeoutPromise = new Promise<never>((_, reject) => {
-    // Abort the provider request and surface a normalized Pixelle timeout error.
+    // 中止提供器请求并抛出规范化的 Pixelle 超时错误。
     timeout = setTimeout(() => {
       controller.abort();
       reject(new LLMTimeoutError(timeoutMs, config));

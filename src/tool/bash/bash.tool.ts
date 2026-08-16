@@ -44,7 +44,7 @@ type BashResult = {
   timedOut: boolean;
 };
 
-/** Tool that executes a shell command from the workspace after command-policy checks. */
+/** 在命令策略检查后从工作区执行 shell 命令的工具。 */
 export const bashTool: Tool<typeof bashParameters, BashResult> = {
   definition: {
     name: "bash",
@@ -53,38 +53,25 @@ export const bashTool: Tool<typeof bashParameters, BashResult> = {
     parameters: bashParameters,
   },
   async execute(input, context) {
-    const policy = context.commandPolicy ?? createCommandPolicy();
-    const decision = policy.evaluate({
-      command: input.command,
-      cwd: context.workspaceRoot,
-      profile: context.workspaceProfile,
-      source: "bash",
-      approvalMode: "disabled",
-      trustLevel: "untrusted",
-    });
-
-    if (decision.effect === "ask") {
-      return errorToolResult(
-        "Command requires user confirmation.",
-        "TOOL_APPROVAL_REQUIRED",
-        {
-          command: input.command,
-          cwd: context.workspaceRoot,
-          decision,
-        },
-      );
-    }
-
-    if (decision.effect === "deny") {
-      return errorToolResult(
-        "Command was blocked by policy.",
-        "TOOL_COMMAND_POLICY_DENIED",
-        {
-          command: input.command,
-          cwd: context.workspaceRoot,
-          decision,
-        },
-      );
+    // 兼容外部直接调用工具的方式；正常 Agent 链路已由 ToolRunner 统一检查。
+    if (!context.policyEvaluated) {
+      const decision = (context.commandPolicy ?? createCommandPolicy()).evaluate({
+        command: input.command,
+        cwd: context.workspaceRoot,
+        profile: context.workspaceProfile,
+        source: "bash",
+        approvalMode: "disabled",
+        trustLevel: "untrusted",
+      });
+      if (decision.effect !== "allow") {
+        return errorToolResult(
+          decision.reason,
+          decision.effect === "ask"
+            ? "TOOL_APPROVAL_REQUIRED"
+            : "TOOL_COMMAND_POLICY_DENIED",
+          {command: input.command, cwd: context.workspaceRoot, decision},
+        );
+      }
     }
 
     const timeoutMs = Math.floor(input.timeoutMs ?? DEFAULT_TIMEOUT_MS);

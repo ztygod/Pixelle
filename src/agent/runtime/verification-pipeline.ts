@@ -10,38 +10,38 @@ import type {AgentRunState} from "./run-state.js";
 import type {ToolRuntime} from "./tool-runtime.js";
 import type {WorkspaceService} from "./workspace-service.js";
 
-/** Dependencies used to verify a run and optionally ask the model to repair it. */
+/** 用于验证运行并选择性地要求模型修复它的依赖项。 */
 export type VerificationPipelineOptions = {
-  /** Normalized config for verification defaults and repair limits. */
+  /** 用于验证默认值和修复限制的标准化配置。 */
   config: AgentRuntimeConfig;
-  /** Workspace service that supplies the verification working directory. */
+  /** 提供验证工作目录的工作区服务。 */
   workspace: WorkspaceService;
-  /** Runtime policy used by the default verifier. */
+  /** 默认验证程序使用的运行时策略。 */
   policy: RuntimePolicy;
-  /** Tool runtime used during repair attempts. */
+  /** 修复尝试期间使用的工具运行时间。 */
   tools: ToolRuntime;
-  /** Model runtime used to generate repair responses. */
+  /** 用于生成修复响应的模型运行时。 */
   model: ModelRuntime;
-  /** Context manager used to append repair prompts and responses. */
+  /** 上下文管理器用于附加修复提示和响应。 */
   context: ContextManager;
-  /** Change runtime used to checkpoint edits made during repair. */
+  /** 更改用于检查修复期间所做编辑的运行时间。 */
   changes: ChangeRuntime;
-  /** Observer used to emit verification lifecycle events. */
+  /** 观察者用于发出验证生命周期事件。 */
   observer: AgentObserver;
-  /** Optional verifier override. */
+  /** 可选的验证器覆盖。 */
   verifier?: Verifier;
 };
 
-/** Runs verification commands and performs bounded model/tool repair attempts. */
+/** 运行验证命令并执行有界模型/工具修复尝试。 */
 export class VerificationPipeline {
   private readonly verifier: Verifier;
 
-  /** Creates a verification pipeline with a policy-backed default verifier. */
+  /** 使用策略支持的默认验证器创建验证管道。 */
   constructor(private readonly options: VerificationPipelineOptions) {
     this.verifier = options.verifier ?? new Verifier(options.policy.commandPolicy);
   }
 
-  /** Verifies the run, attempts repairs on failures, and updates the final stop reason. */
+  /** 验证运行、尝试修复故障并更新最终停止原因。 */
   async verifyAndRepair(run: AgentRunState, maxIterations: number): Promise<void> {
     if (!this.shouldVerify(run) || !run.workspaceProfile) {
       return;

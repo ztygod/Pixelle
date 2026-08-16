@@ -6,7 +6,7 @@ export type TokenCountableMessage = {
   content?: string | null;
 };
 
-/** Counts model tokens for runtime context budgeting. */
+/** 计算运行时上下文预算的模型令牌。 */
 export interface TokenEstimator {
   countText(text: string): number;
   countMessages?(messages: readonly TokenCountableMessage[]): number;
@@ -69,7 +69,7 @@ function countRequest(
   };
 }
 
-/** Fallback estimator used when an exact tokenizer is unavailable. */
+/** 当精确标记器不可用时使用后备估计器。 */
 export class ApproxTokenEstimator implements TokenEstimator {
   countText(text: string): number {
     if (!text) {

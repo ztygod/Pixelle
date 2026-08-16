@@ -1,12 +1,23 @@
 export {ChangeTracker} from "./change-tracker.js";
 export type {TrackedWriteResult} from "./change-tracker.js";
 export {CommandPolicy, createCommandPolicy} from "./policy/index.js";
+export {
+  createApprovalGrant,
+  createToolPolicyEngine,
+  ToolPolicyEngine,
+} from "./policy/index.js";
 export type {
+  ApprovalGrant,
+  ApprovalRequest,
   CommandPolicyCompatDecision,
   CommandPolicyDecision,
   CommandPolicyEvaluateInput,
   CommandPolicyLike,
   CommandPolicyOptions,
+  RuntimeAction,
+  ToolPolicyDecision,
+  ToolPolicyLike,
+  ToolPolicyRequest,
 } from "./policy/index.js";
 export {JsonCheckpointStore, JsonTraceStore} from "./json-store.js";
 export {Verifier} from "./verification/index.js";

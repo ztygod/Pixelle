@@ -12,7 +12,7 @@ type ToolExchange = {
   endIndex: number;
 };
 
-/** Projects a mutable runtime transcript into the model-visible representation. */
+/** 将可变的运行时脚本投影到模型可见的表示中。 */
 export class TranscriptProjector {
   project(transcript: readonly LLMMessage[]): TranscriptProjection {
     const latestExchangeStart = findLatestCompletedToolExchangeStart(transcript);

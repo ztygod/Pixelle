@@ -51,7 +51,7 @@ export type {
   ToolStreamChunk,
 } from "./types.js";
 
-/** Creates the standard tool registry used by Agent when no custom registry is supplied. */
+/** 当未提供自定义注册表时，创建代理使用的标准工具注册表。 */
 export function createDefaultToolRegistry(): ToolRegistry {
   const registry = new ToolRegistry();
 

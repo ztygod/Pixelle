@@ -3,11 +3,11 @@ import type {Tool, ToolDefinition} from "./types.js";
 
 type RegisteredTool = Tool<any, unknown>;
 
-/** In-memory registry that owns the set of tools available to a ToolRunner. */
+/** 内存中注册表，拥有 ToolRunner 可用的工具集。 */
 export class ToolRegistry {
   private readonly tools = new Map<string, RegisteredTool>();
 
-  /** Registers a tool by definition name and rejects duplicate names. */
+  /** 按定义名称注册工具并拒绝重复名称。 */
   register(tool: RegisteredTool): void {
     const {name} = tool.definition;
 
@@ -22,17 +22,17 @@ export class ToolRegistry {
     this.tools.set(name, tool);
   }
 
-  /** Returns a registered tool implementation by name, if one exists. */
+  /** 按名称返回已注册的工具实现（如果存在）。 */
   get(name: string): RegisteredTool | undefined {
     return this.tools.get(name);
   }
 
-  /** Returns all registered tool implementations in registration order. */
+  /** 按注册顺序返回所有已注册的工具实现。 */
   list(): RegisteredTool[] {
     return [...this.tools.values()];
   }
 
-  /** Returns cloned tool definitions suitable for exposing to model providers. */
+  /** 返回适合向模型提供者公开的克隆工具定义。 */
   listDefinitions(): ToolDefinition[] {
     return this.list().map((tool) => ({...tool.definition}));
   }

@@ -30,7 +30,7 @@ export function resolveWorkspacePath(
   const absolutePath = path.resolve(root, inputPath);
   const relativePath = path.relative(root, absolutePath);
 
-  // Reject traversal that resolves outside workspaceRoot.
+  // 拒绝在 workspaceRoot 之外解析的遍历。
   if (
     relativePath === ".." ||
     relativePath.startsWith(`..${path.sep}`) ||

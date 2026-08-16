@@ -2,7 +2,7 @@ import type {SystemPromptSection} from "./types.js";
 
 export const CODING_AGENT_PROMPT_VERSION = "pixelle-coding-agent/v1" as const;
 
-/** Canonical, locked rules shared by every Pixelle coding-agent run. */
+/** 每次 Pixelle 编码 Agent 运行所共享的规范化固定规则。 */
 export const CODING_AGENT_CORE_SECTIONS: readonly SystemPromptSection[] = [
   {
     id: "identity",

@@ -78,7 +78,7 @@ type EventMetadata = Readonly<{
   [key: string]: unknown;
 }>;
 
-/** Shared shape for every event emitted through Pixelle event buses. */
+/** 通过 Pixelle 事件总线发出的每个事件的共享形状。 */
 export type BaseEvent<
   TType extends string = string,
   TMetadata extends EventMetadata = EventMetadata,
@@ -218,7 +218,7 @@ type RuntimeEvent =
       path: string;
     });
 
-/** Event union produced by the agent runtime. */
+/** 代理运行时生成的事件联合。 */
 export type PixelleEvent = AgentEvent | RuntimeEvent;
 
 type EventBusOptions<TEvent extends BaseEvent> = {
@@ -227,7 +227,7 @@ type EventBusOptions<TEvent extends BaseEvent> = {
   now?: () => number;
 };
 
-/** In-memory typed pub/sub bus with bounded history and optional middleware. */
+/** 具有有限历史记录和可选中间件的内存类型发布/订阅总线。 */
 export class EventBus<TEvent extends BaseEvent> {
   private readonly listenersByType = new Map<string, Set<EventListener<TEvent>>>();
   private readonly historyBuffer: PublishedEvent<TEvent>[] = [];
@@ -241,7 +241,7 @@ export class EventBus<TEvent extends BaseEvent> {
     this.now = options.now ?? Date.now;
   }
 
-  /** Subscribe to one concrete event type, or "*" for all events. */
+  /** 订阅一种具体事件类型，或“*”订阅所有事件。 */
   on(type: EventType<TEvent>, listener: EventListener<TEvent>): () => void {
     const eventType = String(type);
     const listeners =
@@ -254,12 +254,12 @@ export class EventBus<TEvent extends BaseEvent> {
     };
   }
 
-  /** Remove a listener previously registered with `on`. */
+  /** 删除先前使用 `on` 注册的侦听器。 */
   off(type: EventType<TEvent>, listener: EventListener<TEvent>): void {
     this.listenersByType.get(String(type))?.delete(listener);
   }
 
-  /** Subscribe to the next matching event, then unsubscribe automatically. */
+  /** 订阅下一个匹配的事件，然后自动取消订阅。 */
   once(type: EventType<TEvent>, listener: EventListener<TEvent>): () => void {
     const unsubscribe = this.on(type, (event) => {
       unsubscribe();
@@ -269,7 +269,7 @@ export class EventBus<TEvent extends BaseEvent> {
     return unsubscribe;
   }
 
-  /** Publish an event, applying middleware and assigning `createdAt` if absent. */
+  /** 发布一个事件，应用中间件并分配 `createdAt` （如果不存在）。 */
   emit(event: TEvent): PublishedEvent<TEvent> | undefined {
     let publishedEvent: PublishedEvent<TEvent> = {
       ...event,
@@ -300,7 +300,7 @@ export class EventBus<TEvent extends BaseEvent> {
     return publishedEvent;
   }
 
-  /** Add middleware that can transform or drop events before listeners see them. */
+  /** 添加可以在侦听器看到事件之前转换或删除事件的中间件。 */
   use(middleware: EventMiddleware<TEvent>): () => void {
     this.middleware.push(middleware);
 
@@ -312,17 +312,17 @@ export class EventBus<TEvent extends BaseEvent> {
     };
   }
 
-  /** Drop all retained history without changing active subscriptions. */
+  /** 删除所有保留的历史记录而不更改活动订阅。 */
   clear(): void {
     this.historyBuffer.length = 0;
   }
 
-  /** Return a snapshot of retained published events. */
+  /** 返回保留的已发布事件的快照。 */
   history(): PublishedEvent<TEvent>[] {
     return [...this.historyBuffer];
   }
 
-  /** Replay retained events to a listener, optionally filtered by type and limit. */
+  /** 将保留的事件重播到侦听器，可以选择按类型和限制进行过滤。 */
   replay(listener: EventListener<TEvent>, options: ReplayOptions<TEvent> = {}): void {
     const replayableEvents = options.type
       ? this.historyBuffer.filter((event) => event.type === options.type)
@@ -337,7 +337,7 @@ export class EventBus<TEvent extends BaseEvent> {
     }
   }
 
-  /** Subscribe to every event emitted by this bus. */
+  /** 订阅该总线发出的每个事件。 */
   subscribe(listener: EventListener<TEvent>): () => void {
     return this.on("*", listener);
   }

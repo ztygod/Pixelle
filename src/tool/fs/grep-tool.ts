@@ -33,7 +33,7 @@ const grepParameters = z.object({
     .describe("Maximum number of content matches to return."),
 });
 
-/** Tool that searches workspace file contents for literal text matches. */
+/** 用于搜索工作区文件内容以查找文字文本匹配的工具。 */
 export const grepTool: Tool<typeof grepParameters, {matches: GrepMatch[]}> = {
   definition: {
     name: "grep",
@@ -42,13 +42,12 @@ export const grepTool: Tool<typeof grepParameters, {matches: GrepMatch[]}> = {
     parameters: grepParameters,
   },
   async execute(input, context) {
-    requireReadPermission(context, "grep");
-
+    requireDirectReadPermission(context);
     const maxResults =
       typeof input.maxResults === "number" && input.maxResults > 0
         ? Math.floor(input.maxResults)
         : 100;
-    // rg handles the common case; the Node scanner preserves behavior when rg is absent.
+    // rg 处理常见情况；当 rg 不可用时，Node 扫描器会保持相同行为。
     const matches =
       (await searchWorkspaceWithRg(
         context.workspaceRoot,
@@ -83,6 +82,16 @@ export const grepTool: Tool<typeof grepParameters, {matches: GrepMatch[]}> = {
     );
   },
 };
+
+function requireDirectReadPermission(context: ToolContext): void {
+  if (!context.policyEvaluated && !context.permissions?.readFile) {
+    throw new ToolError({
+      code: "TOOL_PERMISSION_DENIED",
+      message: "File read permission is required.",
+      toolName: "grep",
+    });
+  }
+}
 
 /** Searches with ripgrep and returns undefined when the Node fallback should run. */
 async function searchWorkspaceWithRg(
@@ -201,17 +210,6 @@ function parseRgMatches(stdout: string, maxResults: number): GrepMatch[] {
   }
 
   return matches;
-}
-
-/** Ensures this run granted read access to workspace files. */
-function requireReadPermission(context: ToolContext, toolName: string): void {
-  if (!context.permissions?.readFile) {
-    throw new ToolError({
-      code: "TOOL_PERMISSION_DENIED",
-      message: "File read permission is required.",
-      toolName,
-    });
-  }
 }
 
 /** Throws a structured tool error when the run was cancelled. */

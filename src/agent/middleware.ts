@@ -8,7 +8,7 @@ import type {
   AgentToolResult,
 } from "./types.js";
 
-/** Runs lifecycle middleware in registration order. */
+/** 按注册顺序运行生命周期中间件。 */
 export class AgentMiddlewarePipeline {
   constructor(private readonly middleware: AgentMiddleware[]) {}
 

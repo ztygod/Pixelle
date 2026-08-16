@@ -1,4 +1,4 @@
-/** Derives a short human-readable object a tool call acts on. */
+/** 派生工具调用所作用的简短的人类可读对象。 */
 export function inferToolTarget(
   toolName: string,
   ...candidates: unknown[]

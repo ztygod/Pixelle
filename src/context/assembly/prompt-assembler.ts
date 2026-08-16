@@ -2,7 +2,7 @@ import type {LLMMessage} from "../../llm/types.js";
 import type {ResolvedSystemPrompt} from "../../agent/prompt/index.js";
 import type {TranscriptProjection} from "../types.js";
 
-/** Assembles a context document and projected transcript into model messages. */
+/** 将上下文文档和投影文本组装成模型消息。 */
 export class PromptAssembler {
   assembleSystemPrompt(prompt: ResolvedSystemPrompt, contextText: string): string {
     if (!contextText) {
