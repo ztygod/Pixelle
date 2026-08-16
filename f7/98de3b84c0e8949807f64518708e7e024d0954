@@ -1,0 +1,70 @@
+src/tool/fs/write-file.tool.ts
+  s_8e54a4f0dfeb73::t_cd6387321414bf 36-37
+tests/tool/tool-registry.test.ts
+  s_8e54a4f0dfeb73::t_bb18427dc7e991 396-409,411-426,428-429
+  s_8e54a4f0dfeb73::t_f516937115f05d 410,427
+src/tool/fs/edit-file.tool.ts
+  s_8e54a4f0dfeb73::t_cd6387321414bf 32-33
+src/tool/bash/bash.tool.ts
+  s_8e54a4f0dfeb73::t_cd6387321414bf 51-52
+src/tool/tool-result-projector.ts
+  s_8e54a4f0dfeb73::t_4428b36480c516 1-2,4-26
+  s_8e54a4f0dfeb73::t_fc441906754e24 3
+tests/agent/runtime-loop.test.ts
+  s_8e54a4f0dfeb73::t_6a8e41fd6566c8 224,292,367,422,483,492,543,580,635,687
+src/agent/runtime-utils.ts
+  s_8e54a4f0dfeb73::t_4428b36480c516 16,124
+docs/tool-api.md
+  s_8e54a4f0dfeb73::t_863f7960116b90 10-17,38-62
+  s_8e54a4f0dfeb73::t_814766348153e4 63
+docs/plugin-development.md
+  s_8e54a4f0dfeb73::t_863f7960116b90 11-13,19
+tests/tool/tool-result-projector.test.ts
+  s_8e54a4f0dfeb73::t_bb18427dc7e991 1-26
+src/tool/fs/read-file.tool.ts
+  s_8e54a4f0dfeb73::t_cd6387321414bf 30-31
+src/runtime/policy/README.md
+  s_8e54a4f0dfeb73::t_863f7960116b90 63
+src/runtime/policy/tool-policy-types.ts
+  s_8e54a4f0dfeb73::t_742bd317e62fa3 22
+  s_8e54a4f0dfeb73::t_c48ae829de5b47 11
+src/tool/fs/glob-tool.ts
+  s_8e54a4f0dfeb73::t_cd6387321414bf 46-47
+src/tool/types.ts
+  s_8e54a4f0dfeb73::t_742bd317e62fa3 76-82,88-95
+tests/tool-policy-engine.test.ts
+  s_8e54a4f0dfeb73::t_bb18427dc7e991 9-21,28-29
+  s_8e54a4f0dfeb73::t_f516937115f05d 22-27
+src/tool/fs/grep-tool.ts
+  s_8e54a4f0dfeb73::t_cd6387321414bf 40-41
+src/tool/web/web-fetch.tool.ts
+  s_8e54a4f0dfeb73::t_cd6387321414bf 63-64
+src/runtime/policy/tool-policy-engine.ts
+  s_8e54a4f0dfeb73::t_f516937115f05d 139-143
+  s_8e54a4f0dfeb73::t_c48ae829de5b47 137-138,144-145,281,286-294
+src/tool/tool-runner.ts
+  s_8e54a4f0dfeb73::t_f516937115f05d 295-297
+  s_8e54a4f0dfeb73::t_2768cb7980ec99 215
+  s_8e54a4f0dfeb73::t_b8ade22c6b7a50 64,66,299-310
+  s_8e54a4f0dfeb73::t_742bd317e62fa3 65,67-68,136,222,298,311-328
+  s_8e54a4f0dfeb73::t_bb3b754ef70586 329
+src/tool/index.ts
+  s_8e54a4f0dfeb73::t_4428b36480c516 27-29,49
+  s_8e54a4f0dfeb73::t_e3e84dbdce45ed 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "f798de3b84c0e8949807f64518708e7e024d0954",
+  "prompts": {},
+  "sessions": {
+    "s_8e54a4f0dfeb73": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a0095a-89f6-77e1-b425-952b7a24cccd",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "ztygod <2739022972@qq.com>"
+    }
+  }
+}
